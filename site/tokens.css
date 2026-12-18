@@ -1,0 +1,186 @@
+/**
+ * SecPatch Sentinel - Marketing Site & Auth Design Tokens
+ * Reused faithfully from the application design system (ui-v2/tokens.css).
+ * Standards: Linear / Datadog / CrowdStrike Cyber Defense Platform Grade
+ * Zero external CDN dependencies. Pure CSS custom properties.
+ * Contrast ratios meet or exceed WCAG 2.2 AA (>= 4.5:1 text, >= 3:1 graphical).
+ */
+
+/* =============================================================================
+   1. DARK THEME (DEFAULT RESTFUL OBSIDIAN / CARBON)
+   ============================================================================= */
+:root,
+[data-theme="dark"] {
+  /* Canvas & Structural Surfaces */
+  --bg-canvas: #08090C;
+  --bg-surface: #0E1015;
+  --bg-surface-hover: #14171E;
+  --bg-raised: #181B22;
+  --bg-sunken: #050608;
+  --bg-overlay: rgba(6, 7, 9, 0.88);
+
+  /* Hairline Borders & Dividers */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: #38BDF8;
+
+  /* Typography Colors */
+  --text-primary: #F1F4F8;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-disabled: #475569;
+  --text-inverse: #08090C;
+
+  /* Surgical Brand Token */
+  --brand-accent: #38BDF8;
+  --brand-accent-hover: #60A5FA;
+  --brand-accent-active: #0284C7;
+  --brand-accent-subtle: rgba(56, 189, 248, 0.10);
+  --brand-accent-border: rgba(56, 189, 248, 0.28);
+
+  /* Colorblind-Safe Severity Scale */
+  --sev-critical: #EF4444;
+  --sev-critical-subtle: rgba(239, 68, 68, 0.10);
+  --sev-critical-border: rgba(239, 68, 68, 0.28);
+
+  --sev-high: #F97316;
+  --sev-high-subtle: rgba(249, 115, 22, 0.10);
+  --sev-high-border: rgba(249, 115, 22, 0.28);
+
+  --sev-medium: #EAB308;
+  --sev-medium-subtle: rgba(234, 179, 8, 0.10);
+  --sev-medium-border: rgba(234, 179, 8, 0.28);
+
+  --sev-low: #0EA5E9;
+  --sev-low-subtle: rgba(14, 165, 233, 0.10);
+  --sev-low-border: rgba(14, 165, 233, 0.28);
+
+  --sev-compliant: #10B981;
+  --sev-compliant-subtle: rgba(16, 185, 129, 0.10);
+  --sev-compliant-border: rgba(16, 185, 129, 0.28);
+
+  /* Shadows */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px -2px rgba(0, 0, 0, 0.60);
+  --shadow-hero: 0 16px 36px -8px rgba(0, 0, 0, 0.70), 0 0 0 1px var(--border-hairline);
+  --radial-hero-glow: radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.08) 0%, rgba(8, 9, 12, 0) 70%);
+  --grid-line-color: rgba(255, 255, 255, 0.03);
+}
+
+/* =============================================================================
+   2. LIGHT THEME (DERIVED WCAG AA COMPLIANT SPECIFICATION)
+   ============================================================================= */
+[data-theme="light"] {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F1F5F9;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #E2E8F0;
+  --bg-overlay: rgba(15, 23, 42, 0.50);
+
+  --border-hairline: #CBD5E1;
+  --border-subtle: #E2E8F0;
+  --border-strong: #94A3B8;
+  --border-focus: #0284C7;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-disabled: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --brand-accent: #0284C7;
+  --brand-accent-hover: #0369A1;
+  --brand-accent-active: #075985;
+  --brand-accent-subtle: rgba(2, 132, 199, 0.08);
+  --brand-accent-border: rgba(2, 132, 199, 0.30);
+
+  --sev-critical: #DC2626;
+  --sev-critical-subtle: #FEE2E2;
+  --sev-critical-border: #FCA5A5;
+
+  --sev-high: #D97706;
+  --sev-high-subtle: #FEF3C7;
+  --sev-high-border: #FCD34D;
+
+  --sev-medium: #B45309;
+  --sev-medium-subtle: #FEF3C7;
+  --sev-medium-border: #FDE68A;
+
+  --sev-low: #0284C7;
+  --sev-low-subtle: #E0F2FE;
+  --sev-low-border: #BAE6FD;
+
+  --sev-compliant: #15803D;
+  --sev-compliant-subtle: #DCFCE7;
+  --sev-compliant-border: #86EFAC;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.10);
+  --shadow-hero: 0 10px 28px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border-hairline);
+  --radial-hero-glow: radial-gradient(circle at 50% 100%, rgba(2, 132, 199, 0.06) 0%, rgba(248, 250, 252, 0) 70%);
+  --grid-line-color: rgba(0, 0, 0, 0.04);
+}
+
+/* =============================================================================
+   3. SITE LAYOUT & TYPOGRAPHY METRICS
+   ============================================================================= */
+:root {
+  --container-max: 1200px;
+  --space-unit: 4px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", -system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-hero: 3rem;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.30;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.60;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0.0, 1.0, 1.0);
+}

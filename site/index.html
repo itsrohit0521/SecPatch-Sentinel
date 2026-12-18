@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecPatch Sentinel : Patch Operations Console</title>
+  <meta name="description" content="SecPatch Sentinel brings vulnerability triage, staged patch rollouts and audit-ready compliance into one calm console.">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph & Social Cards -->
+  <meta property="og:title" content="SecPatch Sentinel : Patch Operations Console">
+  <meta property="og:description" content="Unify vulnerability triage, staged patch deployments, and audit-ready compliance in one calm console.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://secpatch.io/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Self-hosted Favicon (Zero CDN dependencies) -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+  <!-- Pure Vanilla CSS Design System -->
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+
+  <!-- Accessible Skip Navigation -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- =======================================================================
+       1. STICKY BLUR NAVIGATION
+       ======================================================================= -->
+  <header class="site-nav-wrapper">
+    <div class="site-container">
+      <nav class="site-nav" aria-label="Main Navigation">
+        <!-- Brand Mark -->
+        <a href="./index.html" class="brand-link" aria-label="SecPatch Sentinel Home">
+          <div class="brand-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-text-box">
+            <span class="brand-title">SECPATCH</span>
+            <span class="brand-subtitle">SENTINEL</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <ul class="nav-links">
+          <li><a href="#product" class="nav-link">Product</a></li>
+          <li><a href="#capabilities" class="nav-link">Capabilities</a></li>
+          <li><a href="#roles" class="nav-link">Roles</a></li>
+          <li><a href="#security" class="nav-link">Security</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+
+        <!-- Action Controls -->
+        <div class="nav-actions">
+          <!-- Theme Toggle -->
+          <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Switch theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            </svg>
+          </button>
+
+          <!-- Ghost Sign In -->
+          <a href="./login.html" class="btn btn-ghost">Sign in</a>
+
+          <!-- Primary CTA -->
+          <button class="btn btn-primary trigger-demo-modal">Request a demo</button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-trigger" class="mobile-menu-trigger" aria-label="Open menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Full-Screen Sheet Menu -->
+  <div id="mobile-sheet" class="mobile-sheet" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="mobile-sheet-header">
+      <div class="brand-link">
+        <div class="brand-icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="brand-text-box">
+          <span class="brand-title">SECPATCH</span>
+        </div>
+      </div>
+      <button id="mobile-sheet-close" class="theme-toggle-btn" aria-label="Close menu">✕</button>
+    </div>
+    <ul class="mobile-sheet-links">
+      <li><a href="#product">Product</a></li>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#roles">Roles</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="./login.html">Sign in</a></li>
+    </ul>
+    <button class="btn btn-primary btn-lg trigger-demo-modal" style="width: 100%;">Request a demo</button>
+  </div>
+
+  <main id="main-content">
+    <!-- =======================================================================
+         2. HERO SECTION & CODED VECTOR PRODUCT PREVIEW
+         ======================================================================= -->
+    <section class="hero-section" id="product">
+      <div class="hero-background-grid"></div>
+      <div class="hero-radial-glow"></div>
+
+      <div class="site-container hero-content">
+        <h1 class="hero-title">
+          Vulnerability triage, staged rollouts, and verified compliance.
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="hero-subtitle">
+          SecPatch Sentinel unifies vulnerability management, canary rollout pipelines, and audit-ready SLA tracking into a single enterprise console.
+        </p>
+
+        <!-- Actions -->
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg trigger-demo-modal">Request a demo</button>
+          <a href="./login.html" class="btn btn-ghost btn-lg">Sign in</a>
+        </div>
+      </div>
+
+      <!-- Crisp Coded Vector Dashboard Preview (Rising over radial glow) -->
+      <div class="site-container hero-preview-wrapper" id="hero-preview-wrapper">
+        <div class="hero-preview-card" id="hero-preview-card">
+          <!-- Window Header Bar -->
+          <div class="preview-topbar">
+            <div class="preview-window-dots">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+            </div>
+            <span class="font-mono">secpatch-sentinel / fleet-monitor</span>
+            <span class="preview-status-indicator"><span class="v2-pulse-dot"></span> Sandbox active</span>
+          </div>
+
+          <!-- Preview Dashboard Body -->
+          <div class="preview-body">
+            <!-- Metric Left: Donut SLA Indicator -->
+            <div class="preview-compliance-box">
+              <svg class="preview-ring-svg" viewBox="0 0 100 100">
+                <circle class="preview-ring-bg" cx="50" cy="50" r="45"></circle>
+                <circle id="hero-compliance-ring" class="preview-ring-fill" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div class="preview-ring-center">
+                <span class="preview-score-val">20.0%</span>
+                <span class="preview-score-label">Fleet compliance</span>
+              </div>
+              <div style="font-size: var(--text-2xs); color: var(--text-secondary); margin-top: 4px;">
+                4 of 20 hosts fully remediated
+              </div>
+            </div>
+
+            <!-- Metric Right: Staged Pipeline & CVE Row -->
+            <div class="preview-pipeline-box">
+              <!-- Pipeline Stages -->
+              <div class="preview-pipeline-stages">
+                <div class="preview-stage">
+                  <div class="preview-stage-name">Planned</div>
+                  <div class="preview-stage-count tabular-nums">1 Campaign</div>
+                </div>
+                <div class="preview-stage">
+                  <div class="preview-stage-name">Scheduled</div>
+                  <div class="preview-stage-count tabular-nums">1 Pending</div>
+                </div>
+                <div class="preview-stage">
+                  <div class="preview-stage-name">Running</div>
+                  <div class="preview-stage-count tabular-nums" style="color: var(--brand-accent);">1 In-Flight</div>
+                </div>
+              </div>
+
+              <!-- High Priority Remediated CVE Item -->
+              <div class="preview-cve-row">
+                <div class="preview-cve-left">
+                  <span class="sev-tag crit">CVSS 9.8</span>
+                  <div>
+                    <strong class="font-mono" style="color: var(--text-primary);">CVE-2026-21345</strong>
+                    <div style="color: var(--text-muted); font-size: var(--text-2xs);">Windows Kernel Remote Code Execution</div>
+                  </div>
+                </div>
+                <div style="text-align: right;">
+                  <span class="sev-tag comp">4 TARGETS</span>
+                  <div style="font-size: var(--text-2xs); color: var(--text-muted); margin-top: 2px;">SLA 24h</div>
+                </div>
+              </div>
+
+              <!-- Second Sample CVE Row -->
+              <div class="preview-cve-row">
+                <div class="preview-cve-left">
+                  <span class="sev-tag crit" style="background: var(--sev-high-subtle); border-color: var(--sev-high-border); color: var(--sev-high);">HIGH 8.1</span>
+                  <div>
+                    <strong class="font-mono" style="color: var(--text-primary);">CVE-2026-15430</strong>
+                    <div style="color: var(--text-muted); font-size: var(--text-2xs);">OpenSSH Signal Handler Race Condition</div>
+                  </div>
+                </div>
+                <div style="text-align: right;">
+                  <span class="sev-tag" style="border: 1px solid var(--border-hairline); color: var(--text-secondary);">STAGED</span>
+                  <div style="font-size: var(--text-2xs); color: var(--text-muted); margin-top: 2px;">SLA 48h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="preview-caption">Preview uses sample data from the SecPatch Sentinel demonstration environment.</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         3. CAPABILITY STRIP
+         ======================================================================= -->
+    <section class="capability-strip" aria-label="Core Capabilities">
+      <div class="site-container">
+        <ul class="capability-list">
+          <li class="capability-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>CVSS Prioritization</span>
+          </li>
+          <li class="capability-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>SLA Breach Tracking</span>
+          </li>
+          <li class="capability-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Staged Rollouts</span>
+          </li>
+          <li class="capability-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Patch Simulator</span>
+          </li>
+          <li class="capability-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Immutable Audit Log</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. THREE JOBS. ONE CONSOLE.
+         ======================================================================= -->
+    <section class="site-section" id="capabilities">
+      <div class="site-container">
+        <header class="site-section-header">
+          <span class="section-eyebrow">Workflows</span>
+          <h2 class="section-title">Three jobs. One console.</h2>
+          <p class="section-description">
+            Patch operations fail when vulnerability scanning, rollout staging, and compliance reporting live in disconnected silos. SecPatch Sentinel unifies the entire lifecycle.
+          </p>
+        </header>
+
+        <div class="three-jobs-grid">
+          <!-- Job 1: Prioritize -->
+          <article class="job-card">
+            <div class="job-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <h3 class="job-title">1. Prioritize</h3>
+            <p class="job-desc">
+              Filter out scanner noise. Rank security advisories strictly by CVSS severity, asset criticality, and proven proof-of-concept exploit availability.
+            </p>
+          </article>
+
+          <!-- Job 2: Deploy -->
+          <article class="job-card">
+            <div class="job-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <h3 class="job-title">2. Deploy</h3>
+            <p class="job-desc">
+              Plan, schedule, and execute staged rollouts across heterogeneous fleets. Rehearse sweeps in the simulator before modifying mission-critical production servers.
+            </p>
+          </article>
+
+          <!-- Job 3: Prove -->
+          <article class="job-card">
+            <div class="job-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3 class="job-title">3. Prove</h3>
+            <p class="job-desc">
+              Demonstrate continuous SLA compliance with chronological audit logs, active risk waivers, and verifiable cryptographic telemetry records.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         5. FEATURE STORIES (Alternating Layout with Interactive Sample Demos)
+         ======================================================================= -->
+    <section class="site-section" style="background: var(--bg-sunken); border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline);">
+      <div class="site-container">
+
+        <!-- Story 1: Fleet Posture & SLA Tracking -->
+        <article class="feature-story">
+          <div class="story-content">
+            <span class="section-eyebrow">Fleet Posture</span>
+            <h3>Compliance derived from active vulnerability findings</h3>
+            <p>
+              Traditional systems guess compliance from package version numbers alone. SecPatch Sentinel calculates your exact fleet posture based on unresolved CVE findings and SLA breach deadlines.
+            </p>
+            <div style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono);">
+              FORMULA: Compliant Hosts / Total Active Hosts × 100
+            </div>
+          </div>
+          <div class="story-demo" id="interactive-posture-card" style="cursor: pointer;" title="Hover or tap to inspect breakdown">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+              <span class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted);">TELEMETRY SUMMARY (SAMPLE)</span>
+              <span class="sev-tag crit">2 SLA BREACHES</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-6);">
+              <div style="width: 100px; height: 100px; position: relative;">
+                <svg viewBox="0 0 36 36" style="transform: rotate(-90deg); width: 100%; height: 100%;">
+                  <path stroke="var(--border-hairline)" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path stroke="var(--brand-accent)" stroke-width="3.8" stroke-dasharray="20, 100" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--text-md); font-weight: bold;">
+                  20%
+                </div>
+              </div>
+              <div>
+                <div style="font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary);">
+                  Grade F Posture
+                </div>
+                <div id="posture-interactive-detail" style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">
+                  Hover or tap ring to inspect active SLA status
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Story 2: Advisories & Filterable CVE Matrix -->
+        <article class="feature-story reverse">
+          <div class="story-content">
+            <span class="section-eyebrow">Vulnerability Triage</span>
+            <h3>Prioritize by exploit status, not arbitrary scores</h3>
+            <p>
+              Cut through thousands of alert warnings. Filter the advisory catalog instantly by severity levels to locate zero-day vulnerabilities with confirmed public exploit code.
+            </p>
+          </div>
+          <div class="story-demo">
+            <!-- Filter Bar -->
+            <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap;">
+              <button class="btn btn-ghost sev-filter-btn active" data-filter="ALL" style="padding: 4px 10px; font-size: var(--text-xs);">All (3)</button>
+              <button class="btn btn-ghost sev-filter-btn" data-filter="CRITICAL" style="padding: 4px 10px; font-size: var(--text-xs); color: var(--sev-critical);">Critical</button>
+              <button class="btn btn-ghost sev-filter-btn" data-filter="HIGH" style="padding: 4px 10px; font-size: var(--text-xs); color: var(--sev-high);">High</button>
+            </div>
+            <!-- Sample Rows -->
+            <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+              <div class="sample-cve-row preview-cve-row" data-sev="CRITICAL">
+                <div>
+                  <span class="sev-tag crit">9.8 CRIT</span>
+                  <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-21345</span>
+                  <div style="font-size: var(--text-2xs); color: var(--text-muted);">Windows Kernel RCE · Exploit PoC Active</div>
+                </div>
+                <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">4 Hosts</span>
+              </div>
+              <div class="sample-cve-row preview-cve-row" data-sev="CRITICAL">
+                <div>
+                  <span class="sev-tag crit">9.8 CRIT</span>
+                  <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-27711</span>
+                  <div style="font-size: var(--text-2xs); color: var(--text-muted);">Active Directory NTLM Relay Attack</div>
+                </div>
+                <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">2 Hosts</span>
+              </div>
+              <div class="sample-cve-row preview-cve-row" data-sev="HIGH">
+                <div>
+                  <span class="sev-tag" style="background: var(--sev-high-subtle); color: var(--sev-high); border: 1px solid var(--sev-high-border);">8.1 HIGH</span>
+                  <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-15430</span>
+                  <div style="font-size: var(--text-2xs); color: var(--text-muted);">OpenSSH Signal Handler Race</div>
+                </div>
+                <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">3 Hosts</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Story 3: Rollout Pipeline & Simulator Rehearsal -->
+        <article class="feature-story">
+          <div class="story-content">
+            <span class="section-eyebrow">Safe Orchestration</span>
+            <h3>Rehearse the sweep before it goes live</h3>
+            <p>
+              Never deploy blindly. The built-in Patch Simulator dry-runs deployment batches against host dependency trees, verifying package signatures and kernel prerequisites before executing changes.
+            </p>
+            <button class="btn btn-primary" id="btn-site-sim-sweep">Run dry-run rehearsal →</button>
+          </div>
+          <div class="story-demo">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+              <span class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted);">SIMULATOR KERNEL SANDBOX</span>
+              <span class="chip font-mono" style="padding: 2px 8px;">SAMPLE DRIVER</span>
+            </div>
+            <!-- Progress Bar -->
+            <div style="height: 6px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; margin-bottom: var(--space-4);">
+              <div id="sim-demo-progress" style="height: 100%; width: 0%; background: var(--brand-accent); transition: width 0.3s ease;"></div>
+            </div>
+            <div id="sim-demo-status" class="font-mono" style="font-size: var(--text-xs); color: var(--text-secondary); min-height: 24px;">
+              Ready for dry-run simulation. Click the button to test.
+            </div>
+          </div>
+        </article>
+
+        <!-- Story 4: Exceptions & Immutable Audit Trail -->
+        <article class="feature-story reverse">
+          <div class="story-content">
+            <span class="section-eyebrow">Governance & Exceptions</span>
+            <h3>Formal risk waivers with compensating controls</h3>
+            <p>
+              Legacy mainframes and medical devices cannot always receive immediate patches. Document formal risk acceptance with expiring waivers, compensating firewall rules, and full audit accountability.
+            </p>
+          </div>
+          <div class="story-demo">
+            <div style="border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-4); background: var(--bg-raised);">
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                <span class="font-mono" style="font-size: var(--text-xs); color: var(--brand-accent);">WAIVER: WVR-2026-001</span>
+                <span class="sev-tag" style="background: var(--sev-medium-subtle); color: var(--sev-medium); border: 1px solid var(--sev-medium-border);">ACTIVE EXEMPTION</span>
+              </div>
+              <div style="font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); margin-bottom: 4px;">
+                AST-1016 (legacy-mainframe-01) · CVE-2026-33901
+              </div>
+              <div style="font-size: var(--text-xs); color: var(--text-secondary);">
+                Compensating Control: Isolated on air-gapped VLAN with strict egress deny policy. Approved by CISO.
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         6. ROLES: TAILORED OUTCOMES
+         ======================================================================= -->
+    <section class="site-section" id="roles">
+      <div class="site-container">
+        <header class="site-section-header">
+          <span class="section-eyebrow">Stakeholders</span>
+          <h2 class="section-title">Designed for every security seat</h2>
+          <p class="section-description">
+            Different teams have different goals. SecPatch Sentinel provides role-tailored clarity without data fragmentation.
+          </p>
+        </header>
+
+        <!-- Role Tabs -->
+        <div class="role-tabs" role="tablist" aria-label="Role Outcomes">
+          <button class="role-tab-btn active" role="tab" aria-selected="true" aria-controls="role-it" id="tab-it">
+            IT Administrators
+          </button>
+          <button class="role-tab-btn" role="tab" aria-selected="false" aria-controls="role-soc" id="tab-soc">
+            SOC & Security Analysts
+          </button>
+          <button class="role-tab-btn" role="tab" aria-selected="false" aria-controls="role-audit" id="tab-audit">
+            Compliance & Auditors
+          </button>
+        </div>
+
+        <!-- Role Panel 1: IT Admins -->
+        <div class="role-panel active" id="role-it" role="tabpanel" aria-labelledby="tab-it">
+          <div>
+            <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Confidence across every reboot</h3>
+            <ul class="role-bullets">
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Automate phased canary rollouts to prevent downtime on critical infrastructure.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Dry-run package installation scripts in the simulator before modifying endpoints.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Unified Windows, Linux, and macOS management without juggling separate agent consoles.</span>
+              </li>
+            </ul>
+          </div>
+          <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+            <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+            <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--brand-accent);" class="tabular-nums">0 Rollback Incidents</div>
+            <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">Through staged pre-flight validation</div>
+          </div>
+        </div>
+
+        <!-- Role Panel 2: SOC -->
+        <div class="role-panel" id="role-soc" role="tabpanel" aria-labelledby="tab-soc" hidden>
+          <div>
+            <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Triage and quarantine at machine speed</h3>
+            <ul class="role-bullets">
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Instantly identify which endpoints are exposed to weaponized zero-day exploits.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>One-click host network isolation to contain compromised or unpatchable devices.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Real-time visibility into active fleet exposure without waiting for overnight scans.</span>
+              </li>
+            </ul>
+          </div>
+          <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+            <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+            <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--sev-critical);" class="tabular-nums">&lt; 24h Remediation</div>
+            <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">For critical weaponized CVEs</div>
+          </div>
+        </div>
+
+        <!-- Role Panel 3: Auditors -->
+        <div class="role-panel" id="role-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+          <div>
+            <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Continuous proof of SLA compliance</h3>
+            <ul class="role-bullets">
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Export signed, chronological audit logs documenting every patch and operator action.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Automated tracking of SLA deadlines with explicit tracking of overdue items.</span>
+              </li>
+              <li class="role-bullet-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Verifiable documentation for approved risk waivers with compensating controls.</span>
+              </li>
+            </ul>
+          </div>
+          <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+            <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+            <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--sev-compliant);" class="tabular-nums">100% Audit Readiness</div>
+            <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">With tamper-evident event trails</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         7. SECURITY & TRUST ([CONFIRM WITH CLIENT] Flagged)
+         ======================================================================= -->
+    <section class="site-section" id="security" style="background: var(--bg-sunken); border-top: 1px solid var(--border-hairline);">
+      <div class="site-container">
+        <header class="site-section-header">
+          <span class="section-eyebrow">Architecture</span>
+          <h2 class="section-title">Built with security-first restraint</h2>
+          <p class="section-description">
+            We do not claim vague certifications. Here are the verifiable engineering principles built into the software architecture.
+          </p>
+        </header>
+
+        <div class="trust-grid">
+          <!-- Architecture Claim 1 -->
+          <!-- [CONFIRM WITH CLIENT]: Air-gapped zero external data exfiltration architecture -->
+          <div class="trust-card">
+            <h3 class="trust-card-title">Air-gapped readiness</h3>
+            <p class="trust-card-body">
+              SecPatch Sentinel is designed to run in zero-egress, high-security operational environments with zero mandatory external CDN dependencies.
+            </p>
+          </div>
+
+          <!-- Architecture Claim 2 -->
+          <!-- [CONFIRM WITH CLIENT]: Kernel-enforced PostgreSQL Row-Level Security -->
+          <div class="trust-card">
+            <h3 class="trust-card-title">Row-Level Security isolation</h3>
+            <p class="trust-card-body">
+              Multi-tenant data boundaries are enforced at the database engine level via PostgreSQL Row-Level Security, preventing cross-tenant leakage.
+            </p>
+          </div>
+
+          <!-- Architecture Claim 3 -->
+          <!-- [CONFIRM WITH CLIENT]: Cryptographic HMAC-SHA256 agent telemetry protocol -->
+          <div class="trust-card">
+            <h3 class="trust-card-title">HMAC-signed agent heartbeats</h3>
+            <p class="trust-card-body">
+              Endpoint daemon telemetry reports are signed using canonical HMAC-SHA256 digests with sliding nonce deduplication to block replay attacks.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         8. FAQ ACCORDION
+         ======================================================================= -->
+    <section class="site-section" id="faq">
+      <div class="site-container">
+        <header class="site-section-header">
+          <span class="section-eyebrow">Frequently Asked Questions</span>
+          <h2 class="section-title">Everything you need to know</h2>
+          <p class="section-description">
+            Clear answers to technical and operational questions regarding SecPatch Sentinel.
+          </p>
+        </header>
+
+        <div class="faq-list">
+          <!-- Question 1 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span>How does the patch simulator rehearse sweeps before live deployment?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-body">
+              The simulator checks local operating system version constraints, dependencies, and rollback scripts against baseline endpoint telemetry before executing changes on production servers.
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span>What operating systems does SecPatch Sentinel manage?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-body">
+              The console supports heterogeneous enterprise fleets including Windows Server, Windows 11, Ubuntu, Debian, Red Hat Enterprise Linux, and macOS.
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span>How does the platform handle zero-day vulnerabilities with active PoCs?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-body">
+              Advisories with confirmed public proof-of-concept exploits are prioritized at the top of the queue with elevated CVSS weighting and accelerated 24-hour SLA remediation targets.
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span>Can we grant temporary risk waivers for legacy systems?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-body">
+              Yes. Formal risk waivers can be registered with explicit compensating controls (e.g. VLAN isolation) and expiration dates, exempting specific assets without skewing overall compliance metrics.
+            </div>
+          </div>
+
+          <!-- Question 5 -->
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false">
+              <span>How is enterprise fleet data isolated between tenants?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-body">
+              <!-- [CONFIRM]: Multi-tenant isolation verified via PostgreSQL Row-Level Security -->
+              Multi-tenant isolation is enforced at the database engine level via PostgreSQL Row-Level Security policies tied to transactional session tenant tokens.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         9. FINAL CTA BAND
+         ======================================================================= -->
+    <section class="site-section">
+      <div class="site-container">
+        <div class="cta-band">
+          <div style="max-width: 600px; margin: 0 auto; position: relative; z-index: 2;">
+            <h2 style="font-size: var(--text-2xl); font-weight: bold; margin-bottom: var(--space-3); color: var(--text-primary);">
+              See your patch posture in one view.
+            </h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-6); font-size: var(--text-md);">
+              Evaluate vulnerability triage, staged deployment pipelines, and compliance verification in the SecPatch Sentinel console.
+            </p>
+            <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-lg trigger-demo-modal">Request a demo</button>
+              <a href="./login.html" class="btn btn-ghost btn-lg">Sign in →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       10. ENTERPRISE FOOTER
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="footer-top">
+        <div>
+          <div class="brand-link" style="margin-bottom: var(--space-3);">
+            <div class="brand-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="brand-text-box">
+              <span class="brand-title">SECPATCH SENTINEL</span>
+              <span class="brand-subtitle">PATCH OPERATIONS CONSOLE</span>
+            </div>
+          </div>
+          <p style="font-size: var(--text-xs); color: var(--text-muted); line-height: var(--leading-relaxed); max-width: 320px;">
+            Calm, disciplined vulnerability triage, staged patch deployments, and continuous compliance verification.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Product</strong>
+          <ul class="footer-links">
+            <li><a href="#product">Overview</a></li>
+            <li><a href="#capabilities">Capabilities</a></li>
+            <li><a href="#roles">Roles</a></li>
+            <li><a href="../index.html#console">Launch Console →</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Security</strong>
+          <ul class="footer-links">
+            <li><a href="#security">Architecture</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="./login.html">Sign In</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Legal &amp; Compliance</strong>
+          <ul class="footer-links">
+            <li><a href="./privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a></li>
+            <li><a href="./terms.html" style="color: var(--text-secondary); text-decoration: none;">Terms of Service</a></li>
+            <li><a href="./privacy.html#security" style="color: var(--text-secondary); text-decoration: none;">Responsible Disclosure</a></li>
+            <li><button type="button" id="footer-consent-btn" style="background: none; border: none; padding: 0; color: var(--text-secondary); cursor: pointer; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; font-family: inherit;">Consent Preferences</button></li>
+            <li><button type="button" id="footer-withdraw-btn" style="background: none; border: none; padding: 0; color: #EF4444; cursor: pointer; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; font-family: inherit;">Withdraw Consent</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 SecPatch Sentinel. All rights reserved.</div>
+        <div style="font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--text-muted);">
+          Zero external tracking · Self-contained air-gapped build
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       REQUEST A DEMO ACCESSIBLE MODAL
+       ======================================================================= -->
+  <div id="demo-modal" class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div style="max-width: 460px; margin: auto; width: 100%; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-lg);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+        <h3 id="demo-modal-title" style="font-size: var(--text-lg); font-weight: bold; color: var(--text-primary);">Request an Enterprise Demo</h3>
+        <button id="demo-modal-close" class="theme-toggle-btn" aria-label="Close dialog">✕</button>
+      </div>
+
+      <form id="demo-modal-form">
+        <div class="form-group">
+          <label class="form-label" for="demo-email">Work Email</label>
+          <input type="email" id="demo-email" class="form-input" placeholder="ciso@enterprise.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-company">Organization</label>
+          <input type="text" id="demo-company" class="form-input" placeholder="Acme Cybersecurity" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-hosts">Fleet Size</label>
+          <input type="text" id="demo-hosts" class="form-input" placeholder="e.g. 500 - 5,000 endpoints" required>
+        </div>
+        <div class="form-group" style="margin-top: var(--space-3); margin-bottom: var(--space-4);">
+          <label class="form-checkbox-label" style="display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--text-secondary); cursor: pointer; line-height: 1.4;">
+            <input type="checkbox" id="demo-consent" required style="margin-top: 2px;">
+            <span>I consent to SecPatch Sentinel processing my corporate contact details to deliver demonstration materials in accordance with the <a href="./privacy.html" target="_blank" rel="noopener" style="color: var(--brand-accent); text-decoration: underline;">Privacy Policy</a>.</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Request</button>
+      </form>
+
+      <div id="demo-modal-success" style="display: none; text-align: center; padding: var(--space-6) 0;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--sev-compliant, #28A745)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto var(--space-2); display: block;"><polyline points="20 6 9 17 4 12"/></svg>
+        <h4 style="font-size: var(--text-md); font-weight: bold; margin-bottom: var(--space-2);">Thank You</h4>
+        <p style="font-size: var(--text-xs); color: var(--text-secondary); line-height: var(--leading-relaxed);">
+          Your demonstration request has been recorded. Our enterprise engineering team will contact you.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Privacy & Consent Trigger -->
+  <button id="floating-consent-trigger" class="floating-consent-pill" aria-label="Manage Privacy and Consent Preferences">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+    <span>Privacy &amp; Consent</span>
+  </button>
+
+  <!-- =======================================================================
+       ENTERPRISE PRIVACY & CONSENT WITHDRAWAL MODAL (GDPR Art. 7(3) & DPDP §6(4))
+       ======================================================================= -->
+  <div id="consent-modal" class="consent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
+    <div class="consent-modal-card">
+      <!-- Modal Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); gap: 12px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand-accent)" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <h3 id="consent-modal-title" style="font-size: var(--text-md); font-weight: 700; color: var(--text-primary); margin: 0;">
+              Privacy &amp; Consent Management
+            </h3>
+          </div>
+          <span id="consent-modal-status-badge" class="consent-status-badge active">
+            ● Active Consent Recorded
+          </span>
+        </div>
+        <button id="consent-modal-close" class="theme-toggle-btn" aria-label="Close dialog" style="flex-shrink: 0;">✕</button>
+      </div>
+
+      <!-- Legal Basis Explanation -->
+      <p style="font-size: 11px; color: var(--text-muted); line-height: 1.45; margin-bottom: var(--space-4);">
+        Under <strong>GDPR Article 7(3)</strong>, <strong>India DPDP Act 2023 §6(4)</strong>, and <strong>California CPRA §1798.100</strong>, you retain the continuous statutory right to withdraw previously granted consent at any time without detriment or penalty. Withdrawing consent immediately halts non-essential data telemetry.
+      </p>
+
+      <!-- Category 1: Strictly Necessary -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Essential Security &amp; Authentication</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: var(--bg-raised); border: 1px solid var(--border-subtle); padding: 1px 5px; border-radius: 3px; color: var(--text-muted);">Strictly Required</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Cryptographic nonces, rate-limit counters, and RBAC authorization tokens necessary to maintain platform security and defend against replay attacks.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" checked disabled>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Category 2: Operational Telemetry -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Operational Telemetry &amp; Caching</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: rgba(56,189,248,0.12); color: #38BDF8; padding: 1px 5px; border-radius: 3px;">Optional</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Browser-side storage of dashboard view preferences, simulation benchmarks, and local fleet health state caching.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" id="consent-toggle-telemetry" checked>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Category 3: Audit Attribution -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Security Audit Device Attribution</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: rgba(56,189,248,0.12); color: #38BDF8; padding: 1px 5px; border-radius: 3px;">Optional</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Attribution of administrative patch simulation actions to client session identifiers for compliance audit logging.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" id="consent-toggle-audit" checked>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 10px; margin-top: var(--space-4); flex-wrap: wrap;">
+        <button type="button" id="btn-withdraw-all-consent" class="btn" style="flex: 1; min-width: 190px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #EF4444; font-size: 12px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+          Withdraw All Consents
+        </button>
+        <button type="button" id="btn-save-consent-prefs" class="btn btn-primary" style="flex: 1; min-width: 140px; font-size: 12px; padding: 10px 14px; cursor: pointer;">
+          Save Preferences
+        </button>
+      </div>
+
+      <!-- Live Audit Receipt & Confirmation Box -->
+      <div id="consent-withdrawal-receipt" class="consent-receipt-box">
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #EF4444; font-weight: 600; font-size: 12px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Consent Revocation Executed &amp; Recorded
+        </div>
+        <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0 0 8px 0;">
+          All optional consent categories have been revoked. Stored local security telemetry tokens, device fingerprints, and cache records have been purged.
+        </p>
+        <div style="background: var(--bg-sunken); border: 1px solid var(--border-subtle); padding: 8px; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); line-height: 1.4;">
+          <div>RECEIPT REF: <span id="receipt-ref-id" style="color: var(--text-primary);">REV-A8F2904B1</span></div>
+          <div>TIMESTAMP: <span id="receipt-timestamp" style="color: var(--text-primary);">2026-09-28T13:10:00Z</span></div>
+          <div>STATUTORY BASIS: GDPR Art. 7(3) / India DPDP §6(4) / CCPA §1798.120</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client JavaScript Engine -->
+  <script src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /login.html
+Disallow: /site/login.html
+Allow: /
+Allow: /site/index.html
+
+Sitemap: https://secpatch.io/sitemap.xml

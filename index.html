@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecPatch Sentinel : Enterprise Patch Operations Platform</title>
+  <meta name="description" content="SecPatch Sentinel brings vulnerability triage, staged patch rollouts and audit-ready compliance into one calm console.">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph & Social Cards -->
+  <meta property="og:title" content="SecPatch Sentinel : Patch Operations Console">
+  <meta property="og:description" content="Unify vulnerability triage, staged patch deployments, and audit-ready compliance in one calm console.">
+  <meta property="og:type" content="website">
+
+  <!-- Self-hosted Favicon (Zero CDN dependencies) -->
+  <link rel="icon" type="image/svg+xml" href="./site/assets/favicon.svg">
+
+  <!-- Design Tokens & Presentation Systems (100% Air-Gapped / Zero External Dependencies) -->
+  <link rel="stylesheet" href="./site/tokens.css">
+  <link rel="stylesheet" href="./site/site.css">
+  <link rel="stylesheet" href="./ui-v2/tokens.css">
+  <link rel="stylesheet" href="./ui-v2/components.css">
+
+  <style>
+    /* =========================================================================
+       VIEWPORT & ROUTER STYLES (END PRODUCT)
+       ========================================================================= */
+    .suite-view-pane {
+      width: 100%;
+    }
+
+    /* Operations Console Full-Viewport */
+    #view-console {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    #view-console #app-shell {
+      height: 100vh !important;
+      width: 100vw !important;
+    }
+
+    /* When console view is active, constrain body completely */
+    body.is-console-active {
+      overflow: hidden !important;
+      height: 100vh !important;
+      width: 100vw !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    body:not(.is-console-active) {
+      overflow-y: auto !important;
+      height: auto !important;
+      min-height: 100vh;
+    }
+
+    /* Dedicated clean login portal viewport */
+    .clean-login-viewport {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6) var(--space-4);
+      position: relative;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .clean-login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: background-color var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+    }
+
+    .demo-mode-chip {
+      background: var(--brand-accent-subtle);
+      border: 1px solid var(--brand-accent-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      line-height: var(--leading-normal);
+      margin-bottom: var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .demo-mode-chip a {
+      color: var(--brand-accent);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .demo-mode-chip a:hover {
+      text-decoration: underline;
+    }
+
+    /* Console return buttons */
+    .btn-return-landing {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 120ms ease;
+    }
+
+    .btn-return-landing:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+      .suite-live-badge { display: none; }
+      .suite-brand-tag { display: none; }
+      .suite-pill span:not(.suite-pill-icon) { display: none; }
+    }
+
+    /* Subtle Jurisdictional & Compliance Consent Styles */
+    .jurisdiction-select-wrapper {
+      position: relative;
+    }
+    .jurisdiction-select {
+      width: 100%;
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 9px 34px 9px 12px;
+      font-size: var(--text-xs);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-out);
+    }
+    .jurisdiction-select:focus {
+      border-color: var(--border-focus);
+      outline: none;
+    }
+    .compliance-rule-card {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-3);
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .compliance-rule-card.has-error {
+      border-color: rgba(239, 68, 68, 0.5) !important;
+      background: rgba(239, 68, 68, 0.04) !important;
+    }
+    .compliance-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .compliance-checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      user-select: none;
+    }
+    .compliance-checkbox-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin-top: 1px;
+      cursor: pointer;
+      accent-color: var(--brand-accent);
+      flex-shrink: 0;
+    }
+    .compliance-warning-msg {
+      display: none;
+      margin-top: var(--space-2);
+      padding: 6px 10px;
+      border-radius: var(--radius-xs);
+      background: var(--sev-critical-subtle);
+      border: 1px solid var(--sev-critical-border);
+      color: var(--sev-critical);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .compliance-warning-msg.visible {
+      display: block;
+    }
+
+    /* Enterprise Consent Withdrawal & Privacy Preference Center */
+    .floating-consent-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 8px 14px;
+      border-radius: var(--radius-full, 9999px);
+      color: var(--text-secondary);
+      font-size: var(--text-xs);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .floating-consent-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--brand-accent);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .consent-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-normal) var(--ease-out);
+    }
+    .consent-modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .consent-modal-card {
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+      transform: scale(0.96);
+      transition: transform var(--duration-normal) var(--ease-out);
+    }
+    .consent-modal-overlay.open .consent-modal-card {
+      transform: scale(1);
+    }
+    .consent-category-card {
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+    .consent-switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .consent-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .consent-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-hairline);
+      transition: .25s ease;
+      border-radius: 20px;
+    }
+    .consent-slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: .25s ease;
+      border-radius: 50%;
+    }
+    .consent-switch input:checked + .consent-slider {
+      background-color: var(--brand-accent);
+    }
+    .consent-switch input:focus + .consent-slider {
+      box-shadow: 0 0 1px var(--brand-accent);
+    }
+    .consent-switch input:checked + .consent-slider:before {
+      transform: translateX(16px);
+    }
+    .consent-switch input:disabled + .consent-slider {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .consent-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full, 9999px);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .consent-status-badge.active {
+      background: rgba(16, 185, 129, 0.12);
+      color: #10B981;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .consent-status-badge.withdrawn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .consent-receipt-box {
+      display: none;
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-sm);
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .consent-receipt-box.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+  <!-- =======================================================================
+       VIEW 1: LANDING PAGE (Product Overview & Marketing Presentation)
+       ======================================================================= -->
+  <div id="view-landing" class="suite-view-pane">
+    <!-- Accessible Skip Navigation -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Sticky Blur Navigation -->
+    <header class="site-nav-wrapper">
+      <div class="site-container">
+        <nav class="site-nav" aria-label="Landing Page Navigation">
+          <!-- Brand Mark -->
+          <a href="#landing" class="brand-link" aria-label="SecPatch Sentinel Home">
+            <div class="brand-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="brand-text-box">
+              <span class="brand-title">SECPATCH</span>
+              <span class="brand-subtitle">SENTINEL</span>
+            </div>
+          </a>
+
+          <!-- Desktop Navigation Links -->
+          <ul class="nav-links">
+            <li><a href="#product" class="nav-link">Product</a></li>
+            <li><a href="#capabilities" class="nav-link">Capabilities</a></li>
+            <li><a href="#roles" class="nav-link">Roles</a></li>
+            <li><a href="#security" class="nav-link">Security</a></li>
+            <li><a href="#faq" class="nav-link">FAQ</a></li>
+          </ul>
+
+          <!-- Action Controls -->
+          <div class="nav-actions">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Switch theme" title="Toggle Theme" style="margin-right: 4px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              </svg>
+            </button>
+
+            <!-- Primary Sign In CTA -->
+            <a href="#login" class="btn btn-primary" id="landing-sign-in-btn">Sign in</a>
+
+            <!-- Mobile Hamburger -->
+            <button id="mobile-menu-trigger" class="mobile-menu-trigger" aria-label="Open menu" aria-expanded="false">
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Mobile Full-Screen Sheet Menu -->
+    <div id="mobile-sheet" class="mobile-sheet" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      <div class="mobile-sheet-header">
+        <div class="brand-link">
+          <div class="brand-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="brand-text-box">
+            <span class="brand-title">SECPATCH</span>
+          </div>
+        </div>
+        <button id="mobile-sheet-close" class="theme-toggle-btn" aria-label="Close menu">✕</button>
+      </div>
+      <ul class="mobile-sheet-links">
+        <li><a href="#product">Product</a></li>
+        <li><a href="#capabilities">Capabilities</a></li>
+        <li><a href="#roles">Roles</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#login">Sign in</a></li>
+        <li><a href="#console" style="color: var(--brand-accent);">Operations Console</a></li>
+      </ul>
+      <button class="btn btn-primary btn-lg trigger-demo-modal" style="width: 100%;">Request a demo</button>
+    </div>
+
+    <main id="main-content">
+      <!-- HERO SECTION & VECTOR PRODUCT PREVIEW -->
+      <section class="hero-section" id="product">
+        <div class="hero-background-grid"></div>
+        <div class="hero-radial-glow"></div>
+
+        <div class="site-container hero-content">
+          <h1 class="hero-title">
+            Vulnerability triage, staged rollouts, and verified compliance.
+          </h1>
+
+          <p class="hero-subtitle">
+            SecPatch Sentinel unifies vulnerability management, canary rollout pipelines, and audit-ready SLA tracking into a single enterprise console.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#login" class="btn btn-primary btn-lg">Sign in to console</a>
+          </div>
+        </div>
+
+        <!-- Coded Vector Dashboard Preview -->
+        <div class="site-container hero-preview-wrapper" id="hero-preview-wrapper">
+          <div class="hero-preview-card" id="hero-preview-card" style="cursor: pointer;" onclick="window.location.hash='#login'" title="Click to sign in and open full Operations Console">
+            <div class="preview-topbar">
+              <div class="preview-window-dots">
+                <span class="preview-dot"></span>
+                <span class="preview-dot"></span>
+                <span class="preview-dot"></span>
+              </div>
+              <span class="font-mono">secpatch-sentinel / fleet-monitor</span>
+              <span class="preview-status-indicator"><span class="v2-pulse-dot"></span> Sandbox active</span>
+            </div>
+
+            <div class="preview-body">
+              <div class="preview-compliance-box">
+                <svg class="preview-ring-svg" viewBox="0 0 100 100">
+                  <circle class="preview-ring-bg" cx="50" cy="50" r="45"></circle>
+                  <circle id="hero-compliance-ring" class="preview-ring-fill" cx="50" cy="50" r="45"></circle>
+                </svg>
+                <div class="preview-ring-center">
+                  <span class="preview-score-val">20.0%</span>
+                  <span class="preview-score-label">Fleet compliance</span>
+                </div>
+                <div style="font-size: var(--text-2xs); color: var(--text-secondary); margin-top: 4px;">
+                  4 of 20 hosts fully remediated
+                </div>
+              </div>
+
+              <div class="preview-pipeline-box">
+                <div class="preview-pipeline-stages">
+                  <div class="preview-stage">
+                    <div class="preview-stage-name">Planned</div>
+                    <div class="preview-stage-count tabular-nums">1 Campaign</div>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="preview-stage-name">Scheduled</div>
+                    <div class="preview-stage-count tabular-nums">1 Pending</div>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="preview-stage-name">Running</div>
+                    <div class="preview-stage-count tabular-nums" style="color: var(--brand-accent);">1 In-Flight</div>
+                  </div>
+                </div>
+
+                <div class="preview-cve-row">
+                  <div class="preview-cve-left">
+                    <span class="sev-tag crit">CVSS 9.8</span>
+                    <div>
+                      <strong class="font-mono" style="color: var(--text-primary);">CVE-2026-21345</strong>
+                      <div style="color: var(--text-muted); font-size: var(--text-2xs);">Windows Kernel Remote Code Execution</div>
+                    </div>
+                  </div>
+                  <div style="text-align: right;">
+                    <span class="sev-tag comp">4 Targets</span>
+                    <div style="font-size: var(--text-2xs); color: var(--text-muted); margin-top: 2px;">SLA 24h</div>
+                  </div>
+                </div>
+
+                <div class="preview-cve-row">
+                  <div class="preview-cve-left">
+                    <span class="sev-tag crit" style="background: var(--sev-high-subtle); border-color: var(--sev-high-border); color: var(--sev-high);">HIGH 8.1</span>
+                    <div>
+                      <strong class="font-mono" style="color: var(--text-primary);">CVE-2026-15430</strong>
+                      <div style="color: var(--text-muted); font-size: var(--text-2xs);">OpenSSH Signal Handler Race Condition</div>
+                    </div>
+                  </div>
+                  <div style="text-align: right;">
+                    <span class="sev-tag" style="border: 1px solid var(--border-hairline); color: var(--text-secondary);">Staged</span>
+                    <div style="font-size: var(--text-2xs); color: var(--text-muted); margin-top: 2px;">SLA 48h</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="preview-caption">Click preview to launch the interactive SecPatch Sentinel console directly.</p>
+        </div>
+      </section>
+
+      <!-- CAPABILITY STRIP -->
+      <section class="capability-strip" aria-label="Core Capabilities">
+        <div class="site-container">
+          <ul class="capability-list">
+            <li class="capability-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span>CVSS Prioritization</span>
+            </li>
+            <li class="capability-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>SLA Breach Tracking</span>
+            </li>
+            <li class="capability-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Staged Rollouts</span>
+            </li>
+            <li class="capability-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Patch Simulator</span>
+            </li>
+            <li class="capability-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>Immutable Audit Log</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- THREE JOBS -->
+      <section class="site-section" id="capabilities">
+        <div class="site-container">
+          <header class="site-section-header">
+            <span class="section-eyebrow">Workflows</span>
+            <h2 class="section-title">Three jobs. One console.</h2>
+            <p class="section-description">
+              Patch operations fail when vulnerability scanning, rollout staging, and compliance reporting live in disconnected silos. SecPatch Sentinel unifies the entire lifecycle.
+            </p>
+          </header>
+
+          <div class="three-jobs-grid">
+            <article class="job-card">
+              <div class="job-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <h3 class="job-title">1. Prioritize</h3>
+              <p class="job-desc">
+                Filter out scanner noise. Rank security advisories strictly by CVSS severity, asset criticality, and proven proof-of-concept exploit availability.
+              </p>
+            </article>
+
+            <article class="job-card">
+              <div class="job-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+              </div>
+              <h3 class="job-title">2. Deploy</h3>
+              <p class="job-desc">
+                Plan, schedule, and execute staged rollouts across heterogeneous fleets. Rehearse sweeps in the simulator before modifying mission-critical production servers.
+              </p>
+            </article>
+
+            <article class="job-card">
+              <div class="job-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <h3 class="job-title">3. Prove</h3>
+              <p class="job-desc">
+                Demonstrate continuous SLA compliance with chronological audit logs, active risk waivers, and verifiable cryptographic telemetry records.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURE STORIES -->
+      <section class="site-section" style="background: var(--bg-sunken); border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline);">
+        <div class="site-container">
+          <!-- Story 1: Fleet Posture -->
+          <article class="feature-story">
+            <div class="story-content">
+              <span class="section-eyebrow">Fleet Posture</span>
+              <h3>Compliance derived from active vulnerability findings</h3>
+              <p>
+                Traditional systems guess compliance from package version numbers alone. SecPatch Sentinel calculates your exact fleet posture based on unresolved CVE findings and SLA breach deadlines.
+              </p>
+              <div style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono);">
+                FORMULA: Compliant Hosts / Total Active Hosts × 100
+              </div>
+            </div>
+            <div class="story-demo" id="interactive-posture-card" style="cursor: pointer;" title="Hover or tap to inspect breakdown">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                <span class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted);">TELEMETRY SUMMARY (SAMPLE)</span>
+                <span class="sev-tag crit">2 SLA BREACHES</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: var(--space-6);">
+                <div style="width: 100px; height: 100px; position: relative;">
+                  <svg viewBox="0 0 36 36" style="transform: rotate(-90deg); width: 100%; height: 100%;">
+                    <path stroke="var(--border-hairline)" stroke-width="3.8" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path stroke="var(--brand-accent)" stroke-width="3.8" stroke-dasharray="20, 100" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--text-md); font-weight: bold;">
+                    20%
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary);">
+                    Grade F Posture
+                  </div>
+                  <div id="posture-interactive-detail" style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">
+                    Hover or tap ring to inspect active SLA status
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 2: Advisory Matrix -->
+          <article class="feature-story reverse">
+            <div class="story-content">
+              <span class="section-eyebrow">Vulnerability Triage</span>
+              <h3>Prioritize by exploit status, not arbitrary scores</h3>
+              <p>
+                Cut through thousands of alert warnings. Filter the advisory catalog instantly by severity levels to locate zero-day vulnerabilities with confirmed public exploit code.
+              </p>
+            </div>
+            <div class="story-demo">
+              <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap;">
+                <button class="btn btn-ghost sev-filter-btn active" data-filter="ALL" style="padding: 4px 10px; font-size: var(--text-xs);">All (3)</button>
+                <button class="btn btn-ghost sev-filter-btn" data-filter="CRITICAL" style="padding: 4px 10px; font-size: var(--text-xs); color: var(--sev-critical);">Critical</button>
+                <button class="btn btn-ghost sev-filter-btn" data-filter="HIGH" style="padding: 4px 10px; font-size: var(--text-xs); color: var(--sev-high);">High</button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                <div class="sample-cve-row preview-cve-row" data-sev="CRITICAL">
+                  <div>
+                    <span class="sev-tag crit">9.8 CRIT</span>
+                    <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-21345</span>
+                    <div style="font-size: var(--text-2xs); color: var(--text-muted);">Windows Kernel RCE · Exploit PoC Active</div>
+                  </div>
+                  <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">4 Hosts</span>
+                </div>
+                <div class="sample-cve-row preview-cve-row" data-sev="CRITICAL">
+                  <div>
+                    <span class="sev-tag crit">9.8 CRIT</span>
+                    <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-27711</span>
+                    <div style="font-size: var(--text-2xs); color: var(--text-muted);">Active Directory NTLM Relay Attack</div>
+                  </div>
+                  <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">2 Hosts</span>
+                </div>
+                <div class="sample-cve-row preview-cve-row" data-sev="HIGH">
+                  <div>
+                    <span class="sev-tag" style="background: var(--sev-high-subtle); color: var(--sev-high); border: 1px solid var(--sev-high-border);">8.1 HIGH</span>
+                    <span class="font-mono" style="margin-left: 6px; font-weight: bold;">CVE-2026-15430</span>
+                    <div style="font-size: var(--text-2xs); color: var(--text-muted);">OpenSSH Signal Handler Race</div>
+                  </div>
+                  <span class="font-mono" style="font-size: var(--text-2xs); color: var(--text-secondary);">3 Hosts</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 3: Rehearsal -->
+          <article class="feature-story">
+            <div class="story-content">
+              <span class="section-eyebrow">Safe Orchestration</span>
+              <h3>Rehearse the sweep before it goes live</h3>
+              <p>
+                Never deploy blindly. The built-in Patch Simulator dry-runs deployment batches against host dependency trees, verifying package signatures and kernel prerequisites before executing changes.
+              </p>
+              <button class="btn btn-primary" id="btn-site-sim-sweep">Run dry-run rehearsal</button>
+            </div>
+            <div class="story-demo">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                <span class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted);">Simulator kernel sandbox</span>
+                <span class="chip font-mono" style="padding: 2px 8px;">Sample driver</span>
+              </div>
+              <div style="height: 6px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; margin-bottom: var(--space-4);">
+                <div id="sim-demo-progress" style="height: 100%; width: 0%; background: var(--brand-accent); transition: width 0.3s ease;"></div>
+              </div>
+              <div id="sim-demo-status" class="font-mono" style="font-size: var(--text-xs); color: var(--text-secondary); min-height: 24px;">
+                Ready for dry-run simulation. Click the button to test.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ROLES -->
+      <section class="site-section" id="roles">
+        <div class="site-container">
+          <header class="site-section-header">
+            <span class="section-eyebrow">Stakeholders</span>
+            <h2 class="section-title">Designed for every security seat</h2>
+            <p class="section-description">
+              Different teams have different goals. SecPatch Sentinel provides role-tailored clarity without data fragmentation.
+            </p>
+          </header>
+
+          <div class="role-tabs" role="tablist" aria-label="Role Outcomes">
+            <button class="role-tab-btn active" role="tab" aria-selected="true" aria-controls="role-it" id="tab-it">
+              IT Administrators
+            </button>
+            <button class="role-tab-btn" role="tab" aria-selected="false" aria-controls="role-soc" id="tab-soc">
+              SOC & Security Analysts
+            </button>
+            <button class="role-tab-btn" role="tab" aria-selected="false" aria-controls="role-audit" id="tab-audit">
+              Compliance & Auditors
+            </button>
+          </div>
+
+          <div class="role-panel active" id="role-it" role="tabpanel" aria-labelledby="tab-it">
+            <div>
+              <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Confidence across every reboot</h3>
+              <ul class="role-bullets">
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Automate phased canary rollouts to prevent downtime on critical infrastructure.</span>
+                </li>
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Dry-run package installation scripts in the simulator before modifying endpoints.</span>
+                </li>
+              </ul>
+            </div>
+            <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+              <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+              <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--brand-accent);" class="tabular-nums">0 Rollback Incidents</div>
+              <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">Through staged pre-flight validation</div>
+            </div>
+          </div>
+
+          <div class="role-panel" id="role-soc" role="tabpanel" aria-labelledby="tab-soc" hidden>
+            <div>
+              <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Triage and quarantine at machine speed</h3>
+              <ul class="role-bullets">
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Instantly identify which endpoints are exposed to weaponized zero-day exploits.</span>
+                </li>
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>One-click host network isolation to contain compromised or unpatchable devices.</span>
+                </li>
+              </ul>
+            </div>
+            <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+              <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+              <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--sev-critical);" class="tabular-nums">&lt; 24h Remediation</div>
+              <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">For critical weaponized CVEs</div>
+            </div>
+          </div>
+
+          <div class="role-panel" id="role-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+            <div>
+              <h3 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-3);">Continuous proof of SLA compliance</h3>
+              <ul class="role-bullets">
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Export signed, chronological audit logs documenting every patch and operator action.</span>
+                </li>
+                <li class="role-bullet-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Automated tracking of SLA deadlines with explicit tracking of overdue items.</span>
+                </li>
+              </ul>
+            </div>
+            <div style="background: var(--bg-sunken); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-5);">
+              <div class="font-mono" style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-2);">OUTCOME METRIC (SAMPLE)</div>
+              <div style="font-size: var(--text-2xl); font-weight: bold; color: var(--sev-compliant);" class="tabular-nums">100% Audit Readiness</div>
+              <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px;">With tamper-evident event trails</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECURITY & TRUST -->
+      <section class="site-section" id="security" style="background: var(--bg-sunken); border-top: 1px solid var(--border-hairline);">
+        <div class="site-container">
+          <header class="site-section-header">
+            <span class="section-eyebrow">Architecture</span>
+            <h2 class="section-title">Built with security-first restraint</h2>
+            <p class="section-description">
+              Here are the verifiable engineering principles built into the software architecture.
+            </p>
+          </header>
+
+          <div class="trust-grid">
+            <div class="trust-card">
+              <h3 class="trust-card-title">Air-gapped readiness</h3>
+              <p class="trust-card-body">
+                SecPatch Sentinel is designed to run in zero-egress, high-security operational environments with zero mandatory external CDN dependencies.
+              </p>
+            </div>
+            <div class="trust-card">
+              <h3 class="trust-card-title">Multi-stage approval gates</h3>
+              <p class="trust-card-body">
+                Rollout pipelines strictly enforce approval requirements and target OS compatibility before deployment execution can begin.
+              </p>
+            </div>
+            <div class="trust-card">
+              <h3 class="trust-card-title">HMAC-signed agent heartbeats</h3>
+              <p class="trust-card-body">
+                Endpoint daemon telemetry reports are signed using canonical HMAC-SHA256 digests with sliding nonce deduplication to block replay attacks.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ ACCORDION -->
+      <section class="site-section" id="faq">
+        <div class="site-container">
+          <header class="site-section-header">
+            <span class="section-eyebrow">Frequently Asked Questions</span>
+            <h2 class="section-title">Everything you need to know</h2>
+            <p class="section-description">
+              Clear answers to technical and operational questions regarding SecPatch Sentinel.
+            </p>
+          </header>
+
+          <div class="faq-list">
+            <div class="faq-item">
+              <button class="faq-trigger" aria-expanded="false">
+                <span>How does the patch simulator rehearse sweeps before live deployment?</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-body">
+                The simulator checks local operating system version constraints, dependencies, and rollback scripts against baseline endpoint telemetry before executing changes on production servers.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-trigger" aria-expanded="false">
+                <span>What operating systems does SecPatch Sentinel manage?</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-body">
+                The console supports heterogeneous enterprise fleets including Windows Server, Windows 11, Ubuntu, Debian, Red Hat Enterprise Linux, and macOS.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-trigger" aria-expanded="false">
+                <span>How does the platform handle zero-day vulnerabilities with active PoCs?</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-body">
+                Advisories with confirmed public proof-of-concept exploits are prioritized at the top of the queue with elevated CVSS weighting and accelerated 24-hour SLA remediation targets.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-trigger" aria-expanded="false">
+                <span>Can we grant temporary risk waivers for legacy systems?</span>
+                <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-body">
+                Yes. Formal risk waivers can be registered with explicit compensating controls (e.g. VLAN isolation) and expiration dates, exempting specific assets without skewing overall compliance metrics.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM CTA BAND -->
+      <section class="site-section">
+        <div class="site-container">
+          <div class="cta-band">
+            <div style="max-width: 600px; margin: 0 auto; position: relative; z-index: 2;">
+              <h2 style="font-size: var(--text-2xl); font-weight: bold; margin-bottom: var(--space-3); color: var(--text-primary);">
+                See your patch posture in one view.
+              </h2>
+              <p style="color: var(--text-secondary); margin-bottom: var(--space-6); font-size: var(--text-md);">
+                Evaluate vulnerability triage, staged deployment pipelines, and compliance verification in the SecPatch Sentinel console.
+              </p>
+              <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+                <a href="#login" class="btn btn-primary btn-lg">Sign in to console</a>
+                <a href="#product" class="btn btn-ghost btn-lg">Back to top</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ENTERPRISE FOOTER -->
+    <footer class="site-footer">
+      <div class="site-container">
+        <div class="footer-top">
+          <div>
+            <div class="brand-link" style="margin-bottom: var(--space-3);">
+              <div class="brand-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="brand-text-box">
+                <span class="brand-title">SECPATCH SENTINEL</span>
+                <span class="brand-subtitle">PATCH OPERATIONS CONSOLE</span>
+              </div>
+            </div>
+            <p style="font-size: var(--text-xs); color: var(--text-muted); line-height: var(--leading-relaxed); max-width: 320px;">
+              Calm, disciplined vulnerability triage, staged patch deployments, and continuous compliance verification.
+            </p>
+          </div>
+
+          <div>
+            <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Product</strong>
+            <ul class="footer-links">
+              <li><a href="#product">Overview</a></li>
+              <li><a href="#capabilities">Capabilities</a></li>
+              <li><a href="#roles">Roles</a></li>
+              <li><a href="#console">Operations Console</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Access</strong>
+            <ul class="footer-links">
+              <li><a href="#login">Authentication Portal</a></li>
+              <li><a href="#security">Architecture Trust</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Simulation</strong>
+            <ul class="footer-links">
+              <li><span style="color: var(--text-muted);">Deterministic SQLite Engine</span></li>
+              <li><span style="color: var(--text-muted);">Zero Live Sockets Required</span></li>
+              <li><span style="color: var(--text-muted);">100% Air-Gapped Clean Build</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <strong style="color: var(--text-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-3);">Legal &amp; Compliance</strong>
+            <ul class="footer-links">
+              <li><a href="./site/privacy.html">Privacy Policy</a></li>
+              <li><a href="./site/terms.html">Terms of Service</a></li>
+              <li><a href="./site/privacy.html#security">Responsible Disclosure</a></li>
+              <li><button type="button" id="footer-consent-btn" style="background: none; border: none; padding: 0; color: var(--text-secondary); cursor: pointer; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; font-family: inherit;">Consent Preferences</button></li>
+              <li><button type="button" id="footer-withdraw-btn" style="background: none; border: none; padding: 0; color: #EF4444; cursor: pointer; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; font-family: inherit;">Withdraw Consent</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>© 2026 SecPatch Sentinel. All rights reserved.</div>
+          <div style="font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--text-muted);">
+            Zero external tracking · Self-contained air-gapped demo
+          </div>
+        </div>
+      </div>
+    <!-- Floating Privacy & Consent Trigger -->
+    <button id="floating-consent-trigger" class="floating-consent-pill" aria-label="Manage Privacy and Consent Preferences">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Privacy &amp; Consent</span>
+    </button>
+  </footer>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 2: LOGIN PORTAL (Authentication Screen)
+       ======================================================================= -->
+  <div id="view-login" class="suite-view-pane" style="display: none;">
+    <div class="clean-login-viewport">
+      <main class="clean-login-card">
+        <!-- Header: Logo -->
+        <div class="clean-card-header">
+          <a href="#landing" class="brand-link" aria-label="SecPatch Sentinel Home">
+            <div class="brand-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="brand-text-box">
+              <span class="brand-title">SECPATCH</span>
+              <span class="brand-subtitle">SENTINEL</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Title & Subtitle -->
+        <h1 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-1); color: var(--text-primary); letter-spacing: -0.01em;">
+          Sign in to your account
+        </h1>
+        <p style="color: var(--text-muted); font-size: var(--text-xs); margin-bottom: var(--space-5);">
+          Enter your work email and password to access the patch operations console.
+        </p>
+
+        <!-- Clean Demo Notification & Direct Console Link -->
+        <div class="demo-mode-chip">
+          <span>Demonstration sandbox active.</span>
+          <a href="#console" id="btn-quick-launch-console">Launch console</a>
+        </div>
+
+        <!-- Authentication Form -->
+        <form id="suite-login-form" novalidate>
+          <!-- Work Email -->
+          <div class="form-group">
+            <label class="form-label" for="login-email">Work Email</label>
+            <input 
+              type="email" 
+              id="login-email" 
+              name="email" 
+              class="form-input" 
+              value="admin@enterprise.com"
+              placeholder="admin@enterprise.com" 
+              autocomplete="username" 
+              required
+            >
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label" for="login-password">Password</label>
+              <span style="font-size: var(--text-xs); color: var(--text-muted);">Demo Password: ••••••••</span>
+            </div>
+            <div class="input-password-wrapper">
+              <input 
+                type="password" 
+                id="login-password" 
+                name="password" 
+                class="form-input" 
+                value="SecOps2026!"
+                placeholder="••••••••••••••••" 
+                autocomplete="current-password" 
+                required
+              >
+              <button type="button" id="login-password-toggle" class="password-toggle-btn" aria-label="Toggle password visibility">
+                Show
+              </button>
+            </div>
+            <span id="login-caps-msg" class="caps-lock-hint" style="display: none; color: var(--sev-high); font-size: var(--text-xs); margin-top: 4px;">Caps Lock is ON</span>
+          </div>
+
+          <!-- Country / Location Selection -->
+          <div class="form-group" style="margin-top: var(--space-4);">
+            <label class="form-label" for="suite-jurisdiction-select" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; display: block;">
+              Country / Location
+            </label>
+            <div class="jurisdiction-select-wrapper">
+              <select id="suite-jurisdiction-select" class="jurisdiction-select" aria-label="Select country or territory">
+<option value="AF">🇦🇫 Afghanistan</option>
+                <option value="AL">🇦🇱 Albania</option>
+                <option value="DZ">🇩🇿 Algeria</option>
+                <option value="AD">🇦🇩 Andorra</option>
+                <option value="AO">🇦🇴 Angola</option>
+                <option value="AG">🇦🇬 Antigua and Barbuda</option>
+                <option value="AR">🇦🇷 Argentina</option>
+                <option value="AM">🇦🇲 Armenia</option>
+                <option value="AU">🇦🇺 Australia</option>
+                <option value="AT">🇦🇹 Austria</option>
+                <option value="AZ">🇦🇿 Azerbaijan</option>
+                <option value="BS">🇧🇸 Bahamas</option>
+                <option value="BH">🇧🇭 Bahrain</option>
+                <option value="BD">🇧🇩 Bangladesh</option>
+                <option value="BB">🇧🇧 Barbados</option>
+                <option value="BY">🇧🇾 Belarus</option>
+                <option value="BE">🇧🇪 Belgium</option>
+                <option value="BZ">🇧🇿 Belize</option>
+                <option value="BJ">🇧🇯 Benin</option>
+                <option value="BT">🇧🇹 Bhutan</option>
+                <option value="BO">🇧🇴 Bolivia</option>
+                <option value="BA">🇧🇦 Bosnia and Herzegovina</option>
+                <option value="BW">🇧🇼 Botswana</option>
+                <option value="BR">🇧🇷 Brazil</option>
+                <option value="BN">🇧🇳 Brunei</option>
+                <option value="BG">🇧🇬 Bulgaria</option>
+                <option value="BF">🇧🇫 Burkina Faso</option>
+                <option value="BI">🇧🇮 Burundi</option>
+                <option value="CV">🇨🇻 Cabo Verde</option>
+                <option value="KH">🇰🇭 Cambodia</option>
+                <option value="CM">🇨🇲 Cameroon</option>
+                <option value="CA">🇨🇦 Canada</option>
+                <option value="CF">🇨🇫 Central African Republic</option>
+                <option value="TD">🇹🇩 Chad</option>
+                <option value="CL">🇨🇱 Chile</option>
+                <option value="CN">🇨🇳 China</option>
+                <option value="CO">🇨🇴 Colombia</option>
+                <option value="KM">🇰🇲 Comoros</option>
+                <option value="CG">🇨🇬 Congo</option>
+                <option value="CD">🇨🇩 Congo (DRC)</option>
+                <option value="CR">🇨🇷 Costa Rica</option>
+                <option value="HR">🇭🇷 Croatia</option>
+                <option value="CU">🇨🇺 Cuba</option>
+                <option value="CY">🇨🇾 Cyprus</option>
+                <option value="CZ">🇨🇿 Czech Republic</option>
+                <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                <option value="DK">🇩🇰 Denmark</option>
+                <option value="DJ">🇩🇯 Djibouti</option>
+                <option value="DM">🇩🇲 Dominica</option>
+                <option value="DO">🇩🇴 Dominican Republic</option>
+                <option value="EC">🇪🇨 Ecuador</option>
+                <option value="EG">🇪🇬 Egypt</option>
+                <option value="SV">🇸🇻 El Salvador</option>
+                <option value="GQ">🇬🇶 Equatorial Guinea</option>
+                <option value="ER">🇪🇷 Eritrea</option>
+                <option value="EE">🇪🇪 Estonia</option>
+                <option value="SZ">🇸🇿 Eswatini</option>
+                <option value="ET">🇪🇹 Ethiopia</option>
+                <option value="FJ">🇫🇯 Fiji</option>
+                <option value="FI">🇫🇮 Finland</option>
+                <option value="FR">🇫🇷 France</option>
+                <option value="GA">🇬🇦 Gabon</option>
+                <option value="GM">🇬🇲 Gambia</option>
+                <option value="GE">🇬🇪 Georgia</option>
+                <option value="DE">🇩🇪 Germany</option>
+                <option value="GH">🇬🇭 Ghana</option>
+                <option value="GR">🇬🇷 Greece</option>
+                <option value="GD">🇬🇩 Grenada</option>
+                <option value="GT">🇬🇹 Guatemala</option>
+                <option value="GN">🇬🇳 Guinea</option>
+                <option value="GW">🇬🇼 Guinea-Bissau</option>
+                <option value="GY">🇬🇾 Guyana</option>
+                <option value="HT">🇭🇹 Haiti</option>
+                <option value="HN">🇭🇳 Honduras</option>
+                <option value="HK">🇭🇰 Hong Kong</option>
+                <option value="HU">🇭🇺 Hungary</option>
+                <option value="IS">🇮🇸 Iceland</option>
+                <option value="IN">🇮🇳 India</option>
+                <option value="ID">🇮🇩 Indonesia</option>
+                <option value="IR">🇮🇷 Iran</option>
+                <option value="IQ">🇮🇶 Iraq</option>
+                <option value="IE">🇮🇪 Ireland</option>
+                <option value="IL">🇮🇱 Israel</option>
+                <option value="IT">🇮🇹 Italy</option>
+                <option value="JM">🇯🇲 Jamaica</option>
+                <option value="JP">🇯🇵 Japan</option>
+                <option value="JO">🇯🇴 Jordan</option>
+                <option value="KZ">🇰🇿 Kazakhstan</option>
+                <option value="KE">🇰🇪 Kenya</option>
+                <option value="KI">🇰🇮 Kiribati</option>
+                <option value="KW">🇰🇼 Kuwait</option>
+                <option value="KG">🇰🇬 Kyrgyzstan</option>
+                <option value="LA">🇱🇦 Laos</option>
+                <option value="LV">🇱🇻 Latvia</option>
+                <option value="LB">🇱🇧 Lebanon</option>
+                <option value="LS">🇱🇸 Lesotho</option>
+                <option value="LR">🇱🇷 Liberia</option>
+                <option value="LY">🇱🇾 Libya</option>
+                <option value="LI">🇱🇮 Liechtenstein</option>
+                <option value="LT">🇱🇹 Lithuania</option>
+                <option value="LU">🇱🇺 Luxembourg</option>
+                <option value="MO">🇲🇴 Macao</option>
+                <option value="MG">🇲🇬 Madagascar</option>
+                <option value="MW">🇲🇼 Malawi</option>
+                <option value="MY">🇲🇾 Malaysia</option>
+                <option value="MV">🇲🇻 Maldives</option>
+                <option value="ML">🇲🇱 Mali</option>
+                <option value="MT">🇲🇹 Malta</option>
+                <option value="MH">🇲🇭 Marshall Islands</option>
+                <option value="MR">🇲🇷 Mauritania</option>
+                <option value="MU">🇲🇺 Mauritius</option>
+                <option value="MX">🇲🇽 Mexico</option>
+                <option value="FM">🇫🇲 Micronesia</option>
+                <option value="MD">🇲🇩 Moldova</option>
+                <option value="MC">🇲🇨 Monaco</option>
+                <option value="MN">🇲🇳 Mongolia</option>
+                <option value="ME">🇲🇪 Montenegro</option>
+                <option value="MA">🇲🇦 Morocco</option>
+                <option value="MZ">🇲🇿 Mozambique</option>
+                <option value="MM">🇲🇲 Myanmar</option>
+                <option value="NA">🇳🇦 Namibia</option>
+                <option value="NR">🇳🇷 Nauru</option>
+                <option value="NP">🇳🇵 Nepal</option>
+                <option value="NL">🇳🇱 Netherlands</option>
+                <option value="NZ">🇳🇿 New Zealand</option>
+                <option value="NI">🇳🇮 Nicaragua</option>
+                <option value="NE">🇳🇪 Niger</option>
+                <option value="NG">🇳🇬 Nigeria</option>
+                <option value="KP">🇰🇵 North Korea</option>
+                <option value="MK">🇲🇰 North Macedonia</option>
+                <option value="NO">🇳🇴 Norway</option>
+                <option value="OM">🇴🇲 Oman</option>
+                <option value="PK">🇵🇰 Pakistan</option>
+                <option value="PW">🇵🇼 Palau</option>
+                <option value="PS">🇵🇸 Palestine</option>
+                <option value="PA">🇵🇦 Panama</option>
+                <option value="PG">🇵🇬 Papua New Guinea</option>
+                <option value="PY">🇵🇾 Paraguay</option>
+                <option value="PE">🇵🇪 Peru</option>
+                <option value="PH">🇵🇭 Philippines</option>
+                <option value="PL">🇵🇱 Poland</option>
+                <option value="PT">🇵🇹 Portugal</option>
+                <option value="QA">🇶🇦 Qatar</option>
+                <option value="RO">🇷🇴 Romania</option>
+                <option value="RU">🇷🇺 Russia</option>
+                <option value="RW">🇷🇼 Rwanda</option>
+                <option value="KN">🇰🇳 Saint Kitts and Nevis</option>
+                <option value="LC">🇱🇨 Saint Lucia</option>
+                <option value="VC">🇻🇨 Saint Vincent and the Grenadines</option>
+                <option value="WS">🇼🇸 Samoa</option>
+                <option value="SM">🇸🇲 San Marino</option>
+                <option value="ST">🇸🇹 Sao Tome and Principe</option>
+                <option value="SA">🇸🇦 Saudi Arabia</option>
+                <option value="SN">🇸🇳 Senegal</option>
+                <option value="RS">🇷🇸 Serbia</option>
+                <option value="SC">🇸🇨 Seychelles</option>
+                <option value="SL">🇸🇱 Sierra Leone</option>
+                <option value="SG">🇸🇬 Singapore</option>
+                <option value="SK">🇸🇰 Slovakia</option>
+                <option value="SI">🇸🇮 Slovenia</option>
+                <option value="SB">🇸🇧 Solomon Islands</option>
+                <option value="SO">🇸🇴 Somalia</option>
+                <option value="ZA">🇿🇦 South Africa</option>
+                <option value="KR">🇰🇷 South Korea</option>
+                <option value="SS">🇸🇸 South Sudan</option>
+                <option value="ES">🇪🇸 Spain</option>
+                <option value="LK">🇱🇰 Sri Lanka</option>
+                <option value="SD">🇸🇩 Sudan</option>
+                <option value="SR">🇸🇷 Suriname</option>
+                <option value="SE">🇸🇪 Sweden</option>
+                <option value="CH">🇨🇭 Switzerland</option>
+                <option value="SY">🇸🇾 Syria</option>
+                <option value="TW">🇹🇼 Taiwan</option>
+                <option value="TJ">🇹🇯 Tajikistan</option>
+                <option value="TZ">🇹🇿 Tanzania</option>
+                <option value="TH">🇹🇭 Thailand</option>
+                <option value="TL">🇹🇱 Timor-Leste</option>
+                <option value="TG">🇹🇬 Togo</option>
+                <option value="TO">🇹🇴 Tonga</option>
+                <option value="TT">🇹🇹 Trinidad and Tobago</option>
+                <option value="TN">🇹🇳 Tunisia</option>
+                <option value="TR">🇹🇷 Turkey</option>
+                <option value="TM">🇹🇲 Turkmenistan</option>
+                <option value="TV">🇹🇻 Tuvalu</option>
+                <option value="UG">🇺🇬 Uganda</option>
+                <option value="UA">🇺🇦 Ukraine</option>
+                <option value="AE">🇦🇪 United Arab Emirates</option>
+                <option value="GB">🇬🇧 United Kingdom</option>
+                <option value="US" selected>🇺🇸 United States</option>
+                <option value="UY">🇺🇾 Uruguay</option>
+                <option value="UZ">🇺🇿 Uzbekistan</option>
+                <option value="VU">🇻🇺 Vanuatu</option>
+                <option value="VA">🇻🇦 Vatican City</option>
+                <option value="VE">🇻🇪 Venezuela</option>
+                <option value="VN">🇻🇳 Vietnam</option>
+                <option value="YE">🇾🇪 Yemen</option>
+                <option value="ZM">🇿🇲 Zambia</option>
+                <option value="ZW">🇿🇼 Zimbabwe</option>
+              </select>
+              <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-muted); display: flex;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimal Consent Box Alone -->
+          <div class="form-group" style="margin-top: var(--space-3); margin-bottom: var(--space-2);">
+            <label class="compliance-checkbox-label" for="suite-consent-checkbox" style="display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--text-secondary); cursor: pointer; user-select: none; line-height: 1.4;">
+              <input type="checkbox" id="suite-consent-checkbox" style="width: 14px; height: 14px; margin-top: 1px; cursor: pointer; accent-color: var(--brand-accent); flex-shrink: 0;">
+              <span id="suite-consent-text">I acknowledge and agree to security audit logging and access policies.</span>
+            </label>
+            <div id="suite-consent-warning" class="compliance-warning-msg" style="display: none; margin-top: 6px; padding: 6px 10px; border-radius: var(--radius-xs); background: var(--sev-critical-subtle); border: 1px solid var(--sev-critical-border); color: var(--sev-critical); font-size: 11px;">
+              Please check the consent box to continue.
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: var(--space-3); font-size: var(--text-sm);">
+            <span class="btn-spinner" id="login-spinner" style="display: none; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 8px; vertical-align: middle;"></span>
+            <span class="btn-text" id="login-btn-text">Sign in to console</span>
+          </button>
+        </form>
+
+        <!-- Footer Help & Navigation Links -->
+        <div style="margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-hairline); text-align: center; font-size: var(--text-xs); color: var(--text-muted);">
+          <div>Role-based access: SecOps administrator (full simulation privileges)</div>
+          <div style="margin-top: var(--space-3);">
+            <a href="#landing" style="color: var(--brand-accent); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+              Back to product overview
+            </a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 3: OPERATIONS CONSOLE / DASHBOARD (SecPatch Sentinel ui-v2)
+       ======================================================================= -->
+  <div id="view-console" class="suite-view-pane" style="display: none;">
+    <!-- Main Viewport Shell -->
+    <div id="app-shell">
+      <div id="root" style="display: none;"></div>
+      <!-- ─── SIDEBAR NAVIGATION ─── -->
+      <aside class="v2-sidebar" id="app-sidebar">
+        <div>
+          <!-- Brand Header Slot -->
+          <div class="v2-brand">
+            <div class="v2-brand-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="v2-brand-text">
+              <span class="v2-brand-name">SECPATCH</span>
+              <span class="v2-brand-sub">SENTINEL OPS</span>
+            </div>
+          </div>
+
+          <!-- Navigation Scroll List -->
+          <nav class="v2-nav-scroll">
+            <!-- Group: Monitor -->
+            <div>
+              <div class="v2-nav-group-title">Monitor</div>
+              <button class="v2-nav-item active" id="nav-overview" data-tab="overview">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                      <path d="M2 12h20"/>
+                    </svg>
+                  </span>
+                  <span>Overview</span>
+                </div>
+                <span class="v2-nav-counter">Live</span>
+              </button>
+              <button class="v2-nav-item" id="nav-endpoints" data-tab="endpoints">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                      <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                      <line x1="6" y1="6" x2="6.01" y2="6"/>
+                      <line x1="6" y1="18" x2="6.01" y2="18"/>
+                    </svg>
+                  </span>
+                  <span>Endpoints</span>
+                </div>
+                <span class="v2-nav-counter">20</span>
+              </button>
+              <button class="v2-nav-item" id="nav-advisories" data-tab="advisories">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      <line x1="12" y1="8" x2="12" y2="12"/>
+                      <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                  </span>
+                  <span>Advisories</span>
+                </div>
+                <span class="v2-nav-counter">10</span>
+              </button>
+            </div>
+
+            <!-- Group: Act -->
+            <div>
+              <div class="v2-nav-group-title">Act</div>
+              <button class="v2-nav-item" id="nav-deployments" data-tab="deployments">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 19 21 12 17 5 21 12 2"/>
+                    </svg>
+                  </span>
+                  <span>Deployments</span>
+                </div>
+              </button>
+              <button class="v2-nav-item" id="nav-simulator" data-tab="simulator">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="4 17 10 11 4 5"/>
+                      <line x1="12" y1="19" x2="20" y2="19"/>
+                    </svg>
+                  </span>
+                  <span>Simulator</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Group: Review -->
+            <div>
+              <div class="v2-nav-group-title">Review</div>
+              <button class="v2-nav-item" id="nav-audit" data-tab="audit">
+                <div class="v2-nav-item-left">
+                  <span class="v2-nav-item-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <line x1="16" y1="13" x2="8" y2="13"/>
+                      <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                  </span>
+                  <span>Audit Log</span>
+                </div>
+              </button>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="v2-sidebar-footer">
+          <div style="margin-bottom: 8px;">
+            <a href="#login" class="btn-return-landing" style="width: 100%; justify-content: center; box-sizing: border-box; text-decoration: none;" title="Sign out to Login Screen">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Sign Out</span>
+            </a>
+          </div>
+
+          <button class="v2-btn" id="theme-toggle" style="width: 100%; justify-content: flex-start;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+            </svg>
+            <span>Switch Theme</span>
+          </button>
+          <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); text-align: center; padding: 4px 0;">
+            Cmd+K / Ctrl+K Palette
+          </div>
+        </div>
+      </aside>
+
+      <!-- ─── MAIN APP WRAPPER ─── -->
+      <main class="v2-main-wrapper" id="main-wrapper">
+        <!-- Header Top Control Bar -->
+        <header class="v2-header" id="app-header">
+          <div class="v2-breadcrumbs">
+            <a href="#landing" style="color: var(--text-muted); text-decoration: none; font-size: inherit;">SecPatch Sentinel</a>
+            <span>/</span>
+            <span class="v2-breadcrumbs-current" id="breadcrumbs-current-tab">Overview</span>
+          </div>
+
+          <div class="v2-header-telemetry">
+            <div class="v2-status-pill">
+              <span class="v2-pulse-dot"></span>
+              <span>Kernel sandbox active</span>
+            </div>
+            <span style="opacity: 0.25;">/</span>
+            <span>Fleet: 20 hosts</span>
+            <span style="opacity: 0.25;">/</span>
+            <span>Latency: 12ms</span>
+          </div>
+
+          <div class="v2-header-actions">
+            <button class="v2-btn v2-btn-icon" id="btn-reset-data" title="Reset Sandbox Demo Baseline">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+                <path d="M21 3v5h-5"/>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                <path d="M3 21v-5h5"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scrollable Main View Container -->
+        <div class="v2-view-container" id="main-view-container">
+          <!-- Rendered dynamically by ui-v2/app.js -->
+        </div>
+      </main>
+    </div>
+
+    <!-- ─── FLOATING BULK ACTION BAR ─── -->
+    <div class="v2-bulk-bar" id="floating-bulk-bar">
+      <span id="selected-count-text" style="font-size: var(--text-xs); font-weight: 600; color: var(--text-primary);">0 hosts selected</span>
+      <button class="v2-btn v2-btn-danger" id="btn-bulk-isolate" style="padding: 4px var(--space-3); font-size: 11px;">
+        Bulk Quarantine
+      </button>
+    </div>
+
+    <!-- ─── DETAIL SIDE-DRAWER ─── -->
+    <div class="v2-drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="v2-drawer" id="detail-drawer">
+      <!-- Populated dynamically on row click -->
+    </aside>
+
+    <!-- ─── COMMAND PALETTE MODAL (CMD/CTRL + K) ─── -->
+    <div class="v2-palette-backdrop" id="palette-backdrop">
+      <div class="v2-palette">
+        <div class="v2-palette-input-wrapper">
+          <input type="text" id="palette-input" class="v2-palette-input" placeholder="Type a command, host, or CVE...">
+          <span style="font-size: var(--text-2xs); font-family: var(--font-mono); color: var(--text-muted); background: var(--bg-sunken); padding: 2px 6px; border-radius: var(--radius-xs);">ESC</span>
+        </div>
+        <div class="v2-palette-list" id="palette-results">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       REQUEST A DEMO MODAL
+       ======================================================================= -->
+  <div id="demo-modal" class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div style="max-width: 460px; margin: auto; width: 100%; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-lg);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+        <h3 id="demo-modal-title" style="font-size: var(--text-lg); font-weight: bold; color: var(--text-primary);">Request an Enterprise Demo</h3>
+        <button id="demo-modal-close" class="theme-toggle-btn" aria-label="Close dialog">✕</button>
+      </div>
+
+      <form id="demo-modal-form">
+        <div class="form-group">
+          <label class="form-label" for="demo-email">Work Email</label>
+          <input type="email" id="demo-email" class="form-input" placeholder="ciso@enterprise.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-company">Organization</label>
+          <input type="text" id="demo-company" class="form-input" placeholder="Acme Cybersecurity" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-hosts">Fleet Size</label>
+          <input type="text" id="demo-hosts" class="form-input" placeholder="e.g. 500 - 5,000 endpoints" required>
+        </div>
+        <div class="form-group" style="margin-top: var(--space-3); margin-bottom: var(--space-4);">
+          <label class="form-checkbox-label" style="display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--text-secondary); cursor: pointer; line-height: 1.4;">
+            <input type="checkbox" id="demo-consent" required style="margin-top: 2px;">
+            <span>I consent to SecPatch Sentinel processing my corporate contact details to deliver demonstration materials in accordance with the <a href="./site/privacy.html" target="_blank" rel="noopener" style="color: var(--brand-accent); text-decoration: underline;">Privacy Policy</a>.</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Request</button>
+      </form>
+
+      <div id="demo-modal-success" style="display: none; text-align: center; padding: var(--space-6) 0;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--sev-compliant, #28A745)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto var(--space-2); display: block;"><polyline points="20 6 9 17 4 12"/></svg>
+        <h4 style="font-size: var(--text-md); font-weight: bold; margin-bottom: var(--space-2);">Thank You</h4>
+        <p style="font-size: var(--text-xs); color: var(--text-secondary); line-height: var(--leading-relaxed);">
+          Your demonstration request has been recorded. Our enterprise engineering team will contact you.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       ENTERPRISE PRIVACY & CONSENT WITHDRAWAL MODAL (GDPR Art. 7(3) & DPDP §6(4))
+       ======================================================================= -->
+  <div id="consent-modal" class="consent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-modal-title">
+    <div class="consent-modal-card">
+      <!-- Modal Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); gap: 12px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand-accent)" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <h3 id="consent-modal-title" style="font-size: var(--text-md); font-weight: 700; color: var(--text-primary); margin: 0;">
+              Privacy &amp; Consent Management
+            </h3>
+          </div>
+          <span id="consent-modal-status-badge" class="consent-status-badge active">
+            ● Active Consent Recorded
+          </span>
+        </div>
+        <button id="consent-modal-close" class="theme-toggle-btn" aria-label="Close dialog" style="flex-shrink: 0;">✕</button>
+      </div>
+
+      <!-- Legal Basis Explanation -->
+      <p style="font-size: 11px; color: var(--text-muted); line-height: 1.45; margin-bottom: var(--space-4);">
+        Under <strong>GDPR Article 7(3)</strong>, <strong>India DPDP Act 2023 §6(4)</strong>, and <strong>California CPRA §1798.100</strong>, you retain the continuous statutory right to withdraw previously granted consent at any time without detriment or penalty. Withdrawing consent immediately halts non-essential data telemetry.
+      </p>
+
+      <!-- Category 1: Strictly Necessary -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Essential Security &amp; Authentication</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: var(--bg-raised); border: 1px solid var(--border-subtle); padding: 1px 5px; border-radius: 3px; color: var(--text-muted);">Strictly Required</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Cryptographic nonces, rate-limit counters, and RBAC authorization tokens necessary to maintain platform security and defend against replay attacks.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" checked disabled>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Category 2: Operational Telemetry -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Operational Telemetry &amp; Caching</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: rgba(56,189,248,0.12); color: #38BDF8; padding: 1px 5px; border-radius: 3px;">Optional</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Browser-side storage of dashboard view preferences, simulation benchmarks, and local fleet health state caching.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" id="consent-toggle-telemetry" checked>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Category 3: Audit Attribution -->
+      <div class="consent-category-card">
+        <div style="flex: 1; padding-right: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+            <strong style="font-size: 12px; color: var(--text-primary);">Security Audit Device Attribution</strong>
+            <span style="font-size: 9px; font-family: var(--font-mono); background: rgba(56,189,248,0.12); color: #38BDF8; padding: 1px 5px; border-radius: 3px;">Optional</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.35;">
+            Attribution of administrative patch simulation actions to client session identifiers for compliance audit logging.
+          </p>
+        </div>
+        <label class="consent-switch">
+          <input type="checkbox" id="consent-toggle-audit" checked>
+          <span class="consent-slider"></span>
+        </label>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 10px; margin-top: var(--space-4); flex-wrap: wrap;">
+        <button type="button" id="btn-withdraw-all-consent" class="btn" style="flex: 1; min-width: 190px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #EF4444; font-size: 12px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+          Withdraw All Consents
+        </button>
+        <button type="button" id="btn-save-consent-prefs" class="btn btn-primary" style="flex: 1; min-width: 140px; font-size: 12px; padding: 10px 14px; cursor: pointer;">
+          Save Preferences
+        </button>
+      </div>
+
+      <!-- Live Audit Receipt & Confirmation Box -->
+      <div id="consent-withdrawal-receipt" class="consent-receipt-box">
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #EF4444; font-weight: 600; font-size: 12px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Consent Revocation Executed &amp; Recorded
+        </div>
+        <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0 0 8px 0;">
+          All optional consent categories have been revoked. Stored local security telemetry tokens, device fingerprints, and cache records have been purged.
+        </p>
+        <div style="background: var(--bg-sunken); border: 1px solid var(--border-subtle); padding: 8px; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); line-height: 1.4;">
+          <div>RECEIPT REF: <span id="receipt-ref-id" style="color: var(--text-primary);">REV-A8F2904B1</span></div>
+          <div>TIMESTAMP: <span id="receipt-timestamp" style="color: var(--text-primary);">2026-09-28T13:10:00Z</span></div>
+          <div>STATUTORY BASIS: GDPR Art. 7(3) / India DPDP §6(4) / CCPA §1798.120</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       CLIENT SCRIPTS & ROUTER CONTROLLER
+       ======================================================================= -->
+  <!-- 1. Operations Console Data and Application Engine -->
+  <script src="./ui-v2/data.js?v=2.9"></script>
+  <script src="./ui-v2/app.js?v=3.0"></script>
+
+  <!-- 2. Marketing Site Interactions -->
+  <script src="./site/site.js?v=2.8"></script>
+
+  <!-- 3. End-Product Flow Router & Theme Synchronization -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ─── END-PRODUCT THREE-VIEW ROUTER ───
+      const views = {
+        landing: document.getElementById('view-landing'),
+        login: document.getElementById('view-login'),
+        console: document.getElementById('view-console')
+      };
+
+      function parseRoute() {
+        const hash = (window.location.hash || '').toLowerCase();
+        if (hash === '#console' || hash === '#dashboard' || hash.startsWith('#console-')) {
+          return 'console';
+        }
+        if (hash === '#login' || hash === '#signin' || hash === '#auth') {
+          return 'login';
+        }
+        // Always default to the Landing Page
+        return 'landing';
+      }
+
+      function switchView(route) {
+        Object.keys(views).forEach(key => {
+          if (views[key]) {
+            views[key].style.display = (key === route) ? 'block' : 'none';
+          }
+        });
+
+        if (route === 'console') {
+          document.body.classList.add('ui-v2', 'is-console-active');
+          setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+          }, 80);
+        } else {
+          document.body.classList.remove('is-console-active', 'ui-v2');
+        }
+
+        if (route === 'landing') {
+          const previewCard = document.getElementById('hero-preview-card') || document.querySelector('.hero-preview-card');
+          const previewWrap = document.getElementById('hero-preview-wrapper') || document.querySelector('.hero-preview-wrapper');
+          if (previewCard) {
+            previewCard.style.opacity = '1';
+            previewCard.style.visibility = 'visible';
+            previewCard.style.display = 'block';
+            previewCard.style.transform = 'none';
+          }
+          if (previewWrap) {
+            previewWrap.style.opacity = '1';
+            previewWrap.style.visibility = 'visible';
+            previewWrap.style.display = 'block';
+          }
+        }
+      }
+
+      function handleRouting() {
+        const route = parseRoute();
+        switchView(route);
+
+        // If in-page anchor on landing page (e.g. #capabilities, #faq)
+        const hash = window.location.hash;
+        if (route === 'landing') {
+          if (!hash || hash === '#landing' || hash === '#product') {
+            window.scrollTo(0, 0);
+          } else {
+            const el = document.querySelector(hash);
+            if (el) {
+              setTimeout(() => {
+                el.scrollIntoView({ behavior: 'smooth' });
+              }, 60);
+            }
+          }
+        } else {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      window.addEventListener('hashchange', handleRouting);
+      window.addEventListener('DOMContentLoaded', handleRouting);
+
+      // Direct quick launch link on login card
+      const quickLaunchLink = document.getElementById('btn-quick-launch-console');
+      if (quickLaunchLink) {
+        quickLaunchLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.location.hash = '#console';
+        });
+      }
+
+      // ─── COUNTRY REGULATORY CONSENT RESTRICTION ENGINE ───
+      // Comprehensive legal mapping: Jurisdictions where data protection statutes / regulations
+      // strictly prohibit pre-ticked consent boxes (mandatory affirmative opt-in).
+      // For these countries: the consent box must NOT be prefilled.
+      // For all other countries: the consent box is prefilled.
+      const STRICT_CONSENT_RESTRICTION_COUNTRIES = new Set([
+        // European Union 27 (GDPR Art. 7, Recital 32, CJEU Planet49 C-673/17)
+        'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 
+        'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+        // European Economic Area (EEA)
+        'IS', 'LI', 'NO',
+        // UK (UK GDPR / DPA 2018; ICO guidance), Switzerland (revFADP), European Microstates & Western Balkans
+        'GB', 'CH', 'AD', 'MC', 'SM', 'VA', 'AL', 'BA', 'ME', 'MK', 'RS',
+        // Americas: Strict Opt-in / Express Consent Regimes
+        // Canada (PIPEDA / Quebec Law 25), Brazil (LGPD Art. 8 §4), Argentina (Law 25.326),
+        // Colombia (Law 1581), Chile (Law 19.628), Mexico (LFPDPPP), Uruguay (Law 18.331), Peru (Law 29733)
+        'CA', 'BR', 'AR', 'CO', 'CL', 'MX', 'UY', 'PE',
+        // Asia-Pacific: Statutory Prohibitions on Pre-ticked Boxes & Explicit Opt-in Mandates
+        // India (DPDP Act 2023 §6), China (PIPL Art. 13-14), Singapore (PDPA 2020 §12.8),
+        // South Korea (PIPA Art. 22), Japan (APPI), Australia (Privacy Act 1988 OAIC),
+        // New Zealand (Privacy Act 2020), Thailand (PDPA), Indonesia (PDP Law 2022),
+        // Vietnam (Decree 13/2023), Philippines (DPA 2012), Malaysia (PDPA), Taiwan (PDPA), Hong Kong (PDPO)
+        'IN', 'CN', 'SG', 'KR', 'JP', 'AU', 'NZ', 'TH', 'ID', 'VN', 'PH', 'MY', 'TW', 'HK',
+        // Middle East: Explicit Statutory Consent Required
+        // Saudi Arabia (PDPL), UAE (Decree-Law 45/2021), Israel (PPL), Qatar (Law 13/2016), Bahrain (Law 30/2018), Turkey (KVKK 6698), Egypt (Law 151/2020)
+        'SA', 'AE', 'IL', 'QA', 'BH', 'TR', 'EG',
+        // Africa: Affirmative Opt-in Mandates
+        // South Africa (POPIA), Nigeria (NDPA 2023 §26), Kenya (DPA 2019), Morocco (Law 09-08), Ghana (Act 843), Uganda (DPPA 2019), Rwanda (Law 058/2021), Mauritius (DPA 2017)
+        'ZA', 'NG', 'KE', 'MA', 'GH', 'UG', 'RW', 'MU'
+      ]);
+
+      function updateCountryConsent(countryCode) {
+        const isRestricted = STRICT_CONSENT_RESTRICTION_COUNTRIES.has(countryCode);
+        const checkboxEl = document.getElementById('suite-consent-checkbox');
+        const warnEl = document.getElementById('suite-consent-warning');
+
+        if (checkboxEl) {
+          // If user previously withdrew consent, force unchecked
+          if (localStorage.getItem('secpatch_consent_withdrawn') === 'true') {
+            checkboxEl.checked = false;
+          } else {
+            // If country has restrictions about checkboxes: NOT prefilled (false)
+            // Otherwise: prefilled (true)
+            checkboxEl.checked = !isRestricted;
+          }
+        }
+        if (warnEl) {
+          warnEl.style.display = 'none';
+        }
+      }
+
+      const suiteJurisdictionSelect = document.getElementById('suite-jurisdiction-select');
+      if (suiteJurisdictionSelect) {
+        suiteJurisdictionSelect.addEventListener('change', (e) => {
+          updateCountryConsent(e.target.value);
+        });
+        updateCountryConsent(suiteJurisdictionSelect.value);
+      }
+
+      const suiteConsentCheckbox = document.getElementById('suite-consent-checkbox');
+      if (suiteConsentCheckbox) {
+        suiteConsentCheckbox.addEventListener('change', () => {
+          const warnEl = document.getElementById('suite-consent-warning');
+          if (suiteConsentCheckbox.checked && warnEl) {
+            warnEl.style.display = 'none';
+          }
+        });
+      }
+
+      // Login form submission with country consent enforcement
+      const loginForm = document.getElementById('suite-login-form');
+      const loginSubmitBtn = document.getElementById('login-submit-btn');
+      const loginSpinner = document.getElementById('login-spinner');
+      const loginBtnText = document.getElementById('login-btn-text');
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const countrySelect = document.getElementById('suite-jurisdiction-select');
+          const countryCode = countrySelect ? countrySelect.value : 'US';
+          const isRestricted = STRICT_CONSENT_RESTRICTION_COUNTRIES.has(countryCode);
+          const consentCheckbox = document.getElementById('suite-consent-checkbox');
+          const warnEl = document.getElementById('suite-consent-warning');
+
+          if (!consentCheckbox || !consentCheckbox.checked) {
+            if (warnEl) {
+              warnEl.style.display = 'block';
+            }
+            if (consentCheckbox) consentCheckbox.focus();
+            return;
+          }
+
+          if (warnEl) warnEl.style.display = 'none';
+
+          if (loginSpinner && loginBtnText) {
+            loginSpinner.style.display = 'inline-block';
+            loginBtnText.textContent = 'Verifying credentials...';
+          }
+          if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+
+          setTimeout(() => {
+            if (loginSpinner && loginBtnText) {
+              loginSpinner.style.display = 'none';
+              loginBtnText.textContent = 'Access Authorized';
+            }
+            setTimeout(() => {
+              window.location.hash = '#console';
+              if (loginSubmitBtn) loginSubmitBtn.disabled = false;
+              if (loginBtnText) loginBtnText.textContent = 'Sign in to console';
+            }, 200);
+          }, 350);
+        });
+      }
+
+      // Password toggle in login view
+      const pwdInput = document.getElementById('login-password');
+      const pwdToggle = document.getElementById('login-password-toggle');
+      if (pwdInput && pwdToggle) {
+        pwdToggle.addEventListener('click', () => {
+          const isPwd = pwdInput.getAttribute('type') === 'password';
+          pwdInput.setAttribute('type', isPwd ? 'text' : 'password');
+          pwdToggle.textContent = isPwd ? 'Hide' : 'Show';
+        });
+      }
+
+      // ─── UNIFIED THEME CONTROLLER ───
+      function syncTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'light') {
+          document.body.classList.add('theme-light');
+          document.body.classList.remove('theme-dark');
+        } else {
+          document.body.classList.add('theme-dark');
+          document.body.classList.remove('theme-light');
+        }
+        localStorage.setItem('secpatch_theme', theme);
+
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        if (themeToggleBtn) {
+          themeToggleBtn.innerHTML = theme === 'dark'
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg> <span>Switch Theme</span>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Switch Theme</span>';
+        }
+
+        const siteThemeBtn = document.getElementById('theme-toggle-btn');
+        if (siteThemeBtn) {
+          siteThemeBtn.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+          siteThemeBtn.innerHTML = theme === 'dark'
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        }
+      }
+      window.syncTheme = syncTheme;
+
+      // Connect all theme toggle buttons across Landing, Login, and Console
+      document.querySelectorAll('#theme-toggle-btn, #theme-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const current = document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = current === 'dark' ? 'light' : 'dark';
+          syncTheme(next);
+        });
+      });
+
+      // Default to Dark SOC Cyber theme on first visit; preserve explicit choice
+      let initialTheme = localStorage.getItem('secpatch_theme');
+      if (!initialTheme) {
+        initialTheme = 'dark';
+      }
+      syncTheme(initialTheme);
+
+      // ─── CONSENT MANAGEMENT & STATUTORY WITHDRAWAL CONTROLLER ───
+      (function initConsentManager() {
+        const modal = document.getElementById('consent-modal');
+        const openBtn = document.getElementById('floating-consent-trigger');
+        const footerBtn = document.getElementById('footer-consent-btn');
+        const footerWithdrawBtn = document.getElementById('footer-withdraw-btn');
+        const closeBtn = document.getElementById('consent-modal-close');
+        const withdrawAllBtn = document.getElementById('btn-withdraw-all-consent');
+        const savePrefsBtn = document.getElementById('btn-save-consent-prefs');
+        const statusBadge = document.getElementById('consent-modal-status-badge');
+        const receiptBox = document.getElementById('consent-withdrawal-receipt');
+        const receiptRef = document.getElementById('receipt-ref-id');
+        const receiptTime = document.getElementById('receipt-timestamp');
+        const toggleTelemetry = document.getElementById('consent-toggle-telemetry');
+        const toggleAudit = document.getElementById('consent-toggle-audit');
+
+        function openModal(immediateWithdrawalMode) {
+          if (!modal) return;
+          modal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+
+          const isWithdrawn = localStorage.getItem('secpatch_consent_withdrawn') === 'true';
+          if (isWithdrawn) {
+            if (statusBadge) {
+              statusBadge.className = 'consent-status-badge withdrawn';
+              statusBadge.textContent = '○ Consent Revoked / Opted Out';
+            }
+            if (toggleTelemetry) toggleTelemetry.checked = false;
+            if (toggleAudit) toggleAudit.checked = false;
+          } else {
+            if (statusBadge) {
+              statusBadge.className = 'consent-status-badge active';
+              statusBadge.textContent = '● Active Consent Recorded';
+            }
+            if (toggleTelemetry) toggleTelemetry.checked = localStorage.getItem('secpatch_telemetry_optout') !== 'true';
+            if (toggleAudit) toggleAudit.checked = localStorage.getItem('secpatch_audit_optout') !== 'true';
+          }
+
+          if (immediateWithdrawalMode) {
+            executeWithdrawal();
+          }
+        }
+
+        function closeModal() {
+          if (!modal) return;
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+
+        function executeWithdrawal() {
+          localStorage.setItem('secpatch_consent_withdrawn', 'true');
+          localStorage.setItem('secpatch_telemetry_optout', 'true');
+          localStorage.setItem('secpatch_audit_optout', 'true');
+          localStorage.removeItem('secpatch_auth_token');
+
+          if (toggleTelemetry) toggleTelemetry.checked = false;
+          if (toggleAudit) toggleAudit.checked = false;
+
+          if (statusBadge) {
+            statusBadge.className = 'consent-status-badge withdrawn';
+            statusBadge.textContent = '○ Consent Revoked / Opted Out';
+          }
+
+          const loginConsent = document.getElementById('suite-consent-checkbox') || document.getElementById('login-consent-checkbox');
+          if (loginConsent) {
+            loginConsent.checked = false;
+          }
+
+          const refCode = 'REV-' + Math.random().toString(16).substring(2, 10).toUpperCase();
+          const nowIso = new Date().toISOString();
+          if (receiptRef) receiptRef.textContent = refCode;
+          if (receiptTime) receiptTime.textContent = nowIso;
+          if (receiptBox) receiptBox.classList.add('visible');
+
+          fetch('/api/v1/consent/withdraw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              categories_withdrawn: ['telemetry', 'analytics', 'audit_attribution'],
+              reason: 'Voluntary exercise of statutory GDPR Article 7(3) / DPDP Section 6(4) right'
+            })
+          }).catch(() => { /* offline demo fallback */ });
+        }
+
+        function savePreferences() {
+          const telemetryAllowed = toggleTelemetry ? toggleTelemetry.checked : false;
+          const auditAllowed = toggleAudit ? toggleAudit.checked : false;
+
+          if (!telemetryAllowed && !auditAllowed) {
+            executeWithdrawal();
+            return;
+          }
+
+          localStorage.setItem('secpatch_consent_withdrawn', 'false');
+          localStorage.setItem('secpatch_telemetry_optout', (!telemetryAllowed).toString());
+          localStorage.setItem('secpatch_audit_optout', (!auditAllowed).toString());
+
+          if (statusBadge) {
+            statusBadge.className = 'consent-status-badge active';
+            statusBadge.textContent = '● Preferences Updated';
+          }
+          if (receiptBox) receiptBox.classList.remove('visible');
+
+          setTimeout(closeModal, 400);
+        }
+
+        if (openBtn) openBtn.addEventListener('click', () => openModal(false));
+        if (footerBtn) footerBtn.addEventListener('click', (e) => { e.preventDefault(); openModal(false); });
+        if (footerWithdrawBtn) footerWithdrawBtn.addEventListener('click', (e) => { e.preventDefault(); openModal(true); });
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (withdrawAllBtn) withdrawAllBtn.addEventListener('click', executeWithdrawal);
+        if (savePrefsBtn) savePrefsBtn.addEventListener('click', savePreferences);
+
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+          });
+        }
+      })();
+
+      // Handle keyboard shortcuts (Cmd+K / Ctrl+K)
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+          if (window.location.hash !== '#console') {
+            window.location.hash = '#console';
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+/**
+ * SecPatch Sentinel - Design Tokens (ui-v2)
+ * Standards: Linear / Datadog / CrowdStrike Cyber Defense Platform Grade
+ * Inherited from taste-skill: Zero AI Tells, Anti-Rainbow Slop, Obsidian Base.
+ * Air-gapped compatible. WCAG 2.2 AA compliant.
+ */
+
+/* ==========================================================================
+   1. DARK THEME (DEFAULT SOC / COCKPIT SPECIFICATION)
+   ========================================================================== */
+:root,
+body.ui-v2,
+body.ui-v2.theme-dark {
+  /* Canvas & Machined Surface Hierarchy (Deep Obsidian & Graphite) */
+  --bg-canvas: #08090C;            /* Deepest OLED canvas black */
+  --bg-surface: #0E1015;           /* Primary container & card background */
+  --bg-surface-hover: #14171E;     /* Card interactive hover state */
+  --bg-raised: #181B22;            /* Elevated panels, modals, dropdowns */
+  --bg-sunken: #050608;            /* Inset controls, inputs, terminal basins */
+  --bg-overlay: rgba(6, 7, 9, 0.88); /* Scrim backdrop for modals/drawers */
+
+  /* Hairline Borders & Double-Bezel Hardware Architecture */
+  --border-hairline: rgba(255, 255, 255, 0.08);   /* Standard 1px razor boundary */
+  --border-subtle: rgba(255, 255, 255, 0.05);     /* Internal card dividers */
+  --border-strong: rgba(255, 255, 255, 0.16);     /* Focused or selected container borders */
+  --border-focus: #38BDF8;                        /* Keyboard accessibility outline */
+  --bezel-outer-bg: rgba(255, 255, 255, 0.025);   /* Double-bezel outer shell */
+  --bezel-outer-border: rgba(255, 255, 255, 0.07);
+  --inner-core-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Typography & Contrast Hierarchy */
+  --text-primary: #F1F4F8;         /* Crisp titanium white / high-contrast headings */
+  --text-secondary: #94A3B8;       /* Slate readable labels & table cells */
+  --text-muted: #64748B;           /* Subdued metadata, timestamps, units */
+  --text-disabled: #475569;        /* Disabled action indicators */
+  --text-inverse: #08090C;         /* Inverted text on solid chips */
+
+  /* Surgical Telemetry Accent (Restrained, Tactical, Zero AI Purple) */
+  --brand-accent: #38BDF8;         /* Tactical slate cyan for active operations */
+  --brand-accent-hover: #60A5FA;
+  --brand-accent-active: #0284C7;
+  --brand-accent-subtle: rgba(56, 189, 248, 0.10);
+  --brand-accent-border: rgba(56, 189, 248, 0.28);
+
+  /* Colorblind-Safe Semantic Severity Scale (Paired with SVG icons) */
+  /* Critical: CVSS 9.0 - 10.0 (Ruby / Crimson) */
+  --sev-critical: #EF4444;
+  --sev-critical-subtle: rgba(239, 68, 68, 0.10);
+  --sev-critical-border: rgba(239, 68, 68, 0.28);
+  --sev-critical-contrast: #FFFFFF;
+
+  /* High: CVSS 7.0 - 8.9 (Amber / Orange) */
+  --sev-high: #F97316;
+  --sev-high-subtle: rgba(249, 115, 22, 0.10);
+  --sev-high-border: rgba(249, 115, 22, 0.28);
+  --sev-high-contrast: #FFFFFF;
+
+  /* Medium: CVSS 4.0 - 6.9 (Warm Gold) */
+  --sev-medium: #EAB308;
+  --sev-medium-subtle: rgba(234, 179, 8, 0.10);
+  --sev-medium-border: rgba(234, 179, 8, 0.28);
+  --sev-medium-contrast: #08090C;
+
+  /* Low: CVSS 0.1 - 3.9 (Ice Slate) */
+  --sev-low: #0EA5E9;
+  --sev-low-subtle: rgba(14, 165, 233, 0.10);
+  --sev-low-border: rgba(14, 165, 233, 0.28);
+  --sev-low-contrast: #FFFFFF;
+
+  /* Compliant / Patched / Verified (Clean Emerald) */
+  --sev-compliant: #10B981;
+  --sev-compliant-subtle: rgba(16, 185, 129, 0.10);
+  --sev-compliant-border: rgba(16, 185, 129, 0.28);
+  --sev-compliant-contrast: #FFFFFF;
+
+  /* Elevation & Shadows (Architectural, Restrained) */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px -2px rgba(0, 0, 0, 0.60);
+  --shadow-hero: 0 16px 36px -8px rgba(0, 0, 0, 0.70), 0 0 0 1px var(--border-hairline);
+  --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.75);
+
+  /* Component Surface & Control Tokens (Dark) */
+  --brand-icon-bg: #14171E;
+  --brand-icon-border: rgba(255, 255, 255, 0.12);
+  --brand-icon-color: #F1F4F8;
+  --brand-icon-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --nav-active-bg: rgba(255, 255, 255, 0.05);
+  --nav-active-text: #FFFFFF;
+  --nav-active-border: rgba(255, 255, 255, 0.08);
+  --nav-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --btn-bg: rgba(255, 255, 255, 0.03);
+  --btn-hover-bg: rgba(255, 255, 255, 0.06);
+  --btn-hover-text: #FFFFFF;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --btn-primary-bg: #161A22;
+  --btn-primary-hover-bg: #1E232E;
+  --btn-primary-border: rgba(255, 255, 255, 0.16);
+  --btn-primary-hover-border: rgba(255, 255, 255, 0.28);
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.4);
+  --table-header-bg: #0A0C10;
+}
+
+/* ==========================================================================
+   2. LIGHT THEME (PRECISION ENTERPRISE GREYSCALE, WCAG AA >= 4.5:1)
+   ========================================================================== */
+body.ui-v2.theme-light {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F1F5F9;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #E2E8F0;
+  --bg-overlay: rgba(15, 23, 42, 0.50);
+
+  --border-hairline: #CBD5E1;
+  --border-subtle: #E2E8F0;
+  --border-strong: #94A3B8;
+  --border-focus: #0284C7;
+  --bezel-outer-bg: rgba(0, 0, 0, 0.02);
+  --bezel-outer-border: rgba(0, 0, 0, 0.08);
+  --inner-core-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-disabled: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --brand-accent: #0284C7;
+  --brand-accent-hover: #0369A1;
+  --brand-accent-active: #075985;
+  --brand-accent-subtle: rgba(2, 132, 199, 0.08);
+  --brand-accent-border: rgba(2, 132, 199, 0.30);
+
+  --sev-critical: #DC2626;
+  --sev-critical-subtle: #FEE2E2;
+  --sev-critical-border: #FCA5A5;
+  --sev-critical-contrast: #FFFFFF;
+
+  --sev-high: #D97706;
+  --sev-high-subtle: #FEF3C7;
+  --sev-high-border: #FCD34D;
+  --sev-high-contrast: #FFFFFF;
+
+  --sev-medium: #B45309;
+  --sev-medium-subtle: #FEF3C7;
+  --sev-medium-border: #FDE68A;
+  --sev-medium-contrast: #FFFFFF;
+
+  --sev-low: #0284C7;
+  --sev-low-subtle: #E0F2FE;
+  --sev-low-border: #BAE6FD;
+  --sev-low-contrast: #FFFFFF;
+
+  --sev-compliant: #15803D;
+  --sev-compliant-subtle: #DCFCE7;
+  --sev-compliant-border: #86EFAC;
+  --sev-compliant-contrast: #FFFFFF;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.10);
+  --shadow-hero: 0 10px 28px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--border-hairline);
+  --shadow-drawer: -6px 0 24px rgba(0, 0, 0, 0.14);
+
+  /* Component Surface & Control Tokens (Light) */
+  --brand-icon-bg: #E0F2FE;
+  --brand-icon-border: #BAE6FD;
+  --brand-icon-color: #0284C7;
+  --brand-icon-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --nav-active-bg: rgba(2, 132, 199, 0.08);
+  --nav-active-text: #0F172A;
+  --nav-active-border: rgba(2, 132, 199, 0.25);
+  --nav-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --btn-bg: #FFFFFF;
+  --btn-hover-bg: #F1F5F9;
+  --btn-hover-text: #0F172A;
+  --btn-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --btn-primary-bg: #0284C7;
+  --btn-primary-hover-bg: #0369A1;
+  --btn-primary-border: #0284C7;
+  --btn-primary-hover-border: #0369A1;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-shadow: 0 1px 3px rgba(2, 132, 199, 0.25);
+  --table-header-bg: #F1F5F9;
+}
+
+/* ==========================================================================
+   3. GLOBAL COMMON TOKENS (SPACING, TYPOGRAPHY, MOTION, RADII)
+   ========================================================================== */
+:root,
+body.ui-v2 {
+  /* 4px Base Spacing Scale */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Hierarchical Border Radii */
+  --radius-xs: 3px;         /* Badges, tags, micro-chips */
+  --radius-sm: 6px;         /* Standard buttons, input fields */
+  --radius-md: 10px;        /* Standard cards, popovers, table containers */
+  --radius-lg: 14px;        /* Prominent panels, modals, side-drawers */
+  --radius-xl: 18px;        /* Hero posture card container */
+  --radius-pill: 9999px;    /* Status pills, indicator dots */
+
+  /* Typography & Modular Scale */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", -system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  --text-2xs: 0.6875rem;     /* 11px - Micro indicators, sub-labels */
+  --text-xs: 0.75rem;        /* 12px - Table secondary data, metadata */
+  --text-sm: 0.8125rem;      /* 13px - Table cells, dense UI labels */
+  --text-base: 0.875rem;     /* 14px - Primary body text, buttons, nav */
+  --text-md: 1rem;           /* 16px - Card sub-headings, filter labels */
+  --text-lg: 1.125rem;       /* 18px - Section titles */
+  --text-xl: 1.375rem;       /* 22px - Major card headers */
+  --text-2xl: 1.75rem;       /* 28px - Metric numbers */
+  --text-3xl: 2.25rem;       /* 36px - Big numbers */
+  --text-hero: 3.25rem;      /* 52px - Security Posture Hero score */
+
+  /* Line Heights */
+  --leading-tight: 1.15;
+  --leading-snug: 1.30;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.60;
+
+  /* Font Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Tabular Numerals (Crucial for SOC Metrics & Clocks) */
+  --font-tabular: tabular-nums;
+
+  /* Precision Cubic-Bezier Motion (Awwwards / Linear Grade) */
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0.0, 1.0, 1.0);
+  --ease-spring: cubic-bezier(0.16, 1.0, 0.3, 1.0);
+
+  --duration-instant: 75ms;
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+
+  /* Standard transitions */
+  --transition-color: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  --transition-transform: transform var(--duration-normal) var(--ease-spring);
+  --transition-shadow: box-shadow var(--duration-normal) var(--ease-out);
+
+  /* Layer / Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-backdrop: 50;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-command-palette: 80;
+  --z-toast: 90;
+  --z-wall-overlay: 100;
+}
+
+/* ==========================================================================
+   4. ACCESSIBILITY & PREFERS-REDUCED-MOTION OVERRIDES
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  body.ui-v2,
+  body.ui-v2 * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

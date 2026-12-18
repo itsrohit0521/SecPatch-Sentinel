@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — SecPatch Sentinel Enterprise</title>
+  <meta name="description" content="Privacy Policy for SecPatch Sentinel: transparent data practices, data minimisation, and user rights under GDPR, DPDP Act, and CCPA.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./site.css">
+  <style>
+    .legal-container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 100px var(--space-6) var(--space-16);
+    }
+    .legal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-10);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+    .legal-card h1 {
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .legal-meta {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-bottom: var(--space-8);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .legal-card h2 {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      color: var(--brand-accent);
+      margin-top: var(--space-8);
+      margin-bottom: var(--space-3);
+    }
+    .legal-card h3 {
+      font-size: var(--text-md);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .legal-card p, .legal-card li {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-3);
+    }
+    .legal-card ul {
+      padding-left: var(--space-6);
+      margin-bottom: var(--space-4);
+    }
+    .legal-card a {
+      color: var(--brand-accent);
+      text-decoration: underline;
+    }
+    .back-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      text-decoration: none;
+      margin-bottom: var(--space-6);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-elevated);
+    }
+    .back-nav:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div class="legal-container">
+    <a href="../index.html" class="back-nav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Return to SecPatch Sentinel
+    </a>
+
+    <div class="legal-card">
+      <h1>Privacy Policy</h1>
+      <div class="legal-meta">
+        <strong>Effective Date:</strong> September 28, 2026 &nbsp;|&nbsp; <strong>Version:</strong> 2.0 &nbsp;|&nbsp; <strong>Compliance Standard:</strong> GDPR, DPDP Act 2023, CCPA/CPRA
+      </div>
+
+      <h2>1. Purpose & Application Scope</h2>
+      <p>
+        SecPatch Sentinel ("we", "us", or "our") provides an enterprise security patch management operations platform and educational simulator. This Privacy Policy governs our collection, storage, use, and protection of information across our website, marketing channels, local simulator software, and SaaS orchestration infrastructure.
+      </p>
+
+      <h2>2. Simulation Sandbox Disclosures (Zero Telemetry Ingestion)</h2>
+      <p>
+        In <strong>Demo &amp; Simulation Mode</strong>, all endpoint hostnames, IP addresses, CVE vulnerability advisories, network telemetry, and isolation actions are generated within an isolated local sandbox (SQLite / in-browser memory). The desktop simulator and browser console do not transmit endpoint configuration files, telemetry, or user documents to external servers.
+      </p>
+
+      <h2>3. Personal Data Collected &amp; Purpose</h2>
+      <p>We strictly adhere to data minimisation principles. We collect only the data necessary for legitimate business operations:</p>
+      <ul>
+        <li><strong>Commercial Demo Inquiries:</strong> When you request an enterprise demonstration, we collect your work email, organization name, and estimated fleet size solely to respond to your technical evaluation request.</li>
+        <li><strong>Enterprise User Accounts:</strong> In commercial SaaS deployments, we process business email addresses, cryptographic password hashes (Argon2id), multi-factor authentication secrets, and tenant organization identifiers.</li>
+        <li><strong>Agent Fleet Telemetry (SaaS Production Only):</strong> Managed agent heartbeats contain operating system versions, agent UUIDs, installed patch identifiers, and HMAC-SHA256 cryptographic signatures. Telemetry never contains customer documents, file contents, or personal end-user data.</li>
+      </ul>
+
+      <h2>4. Legal Basis for Processing</h2>
+      <p>We process personal information under the following legal bases:</p>
+      <ul>
+        <li><strong>Consent:</strong> Under India's Digital Personal Data Protection (DPDP) Act 2023 and GDPR Article 6(1)(a), we collect enterprise inquiry data only upon affirmative opt-in consent.</li>
+        <li><strong>Contractual Necessity:</strong> To deliver SaaS services, provision accounts, and maintain platform uptime.</li>
+        <li><strong>Legitimate Interests:</strong> To protect platform integrity, prevent replay attacks, and secure endpoint communication.</li>
+      </ul>
+
+      <h2>5. Cookies &amp; Tracking Technologies</h2>
+      <p>
+        SecPatch Sentinel does <strong>not</strong> use advertising cookies, commercial analytics pixels, or cross-site tracking scripts. We utilize:
+      </p>
+      <ul>
+        <li><strong>LocalStorage:</strong> To store your interface theme preference (<code>secpatch_theme</code>: light or dark).</li>
+        <li><strong>Essential Cookies:</strong> In authenticated SaaS sessions, hardened <code>HttpOnly</code>, <code>SameSite=Strict</code>, <code>Secure</code> cookies for refresh token rotation.</li>
+      </ul>
+
+      <h2>6. Data Retention &amp; Erasure</h2>
+      <ul>
+        <li><strong>Demo Inquiries:</strong> Retained for 90 days after communication completion, or immediately purged upon request.</li>
+        <li><strong>Audit Logs:</strong> Maintained for 365 days in an immutable state for compliance auditing (ISO 27001 / SOC 2), after which records are automatically archived or purged.</li>
+        <li><strong>Simulator Data:</strong> Users can permanently wipe and restore baseline simulation data at any time via the "Reset Demo Data" control.</li>
+      </ul>
+
+      <h2>7. Your Data Subject Rights</h2>
+      <p>Depending on your jurisdiction (including EU/UK GDPR, India DPDP, and California CCPA/CPRA), you have the right to:</p>
+      <ul>
+        <li><strong>Access:</strong> Request confirmation and copies of personal data processed.</li>
+        <li><strong>Correction:</strong> Request rectification of inaccurate or outdated corporate records.</li>
+        <li><strong>Erasure:</strong> Request permanent deletion ("Right to be Forgotten") of your contact details.</li>
+        <li><strong>Consent Withdrawal:</strong> Revoke previously granted consent at any time without detriment.</li>
+      </ul>
+
+      <h2>8. Security Architecture &amp; Safeguards</h2>
+      <p>
+        All communications are protected using TLS 1.3 encryption in transit. Enterprise data at rest is isolated via PostgreSQL Row-Level Security (RLS). Passwords are protected using memory-hard Argon2id hashing ($m=65536, t=3, p=4$). High-throughput daemon communications are secured with mutual HMAC-SHA256 signatures and anti-replay nonce validation.
+      </p>
+
+      <h2>9. Contact &amp; Grievance Redressal</h2>
+      <p>
+        For inquiries, data access requests, or regulatory grievances, contact our Data Protection Officer (DPO):
+      </p>
+      <p>
+        <strong>Data Protection &amp; Security Officer:</strong><br>
+        SecPatch Sentinel Operations Team<br>
+        Email: <a href="mailto:privacy@secpatch.io">privacy@secpatch.io</a><br>
+        Response Time: Under 72 hours for privacy rights requests.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

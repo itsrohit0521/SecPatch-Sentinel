@@ -1,0 +1,16 @@
+# SecPatch Sentinel - Requirements
+# ----------------------------------------------------------------------------
+# SecPatch Sentinel is built with ZERO external runtime dependencies.
+# It exclusively uses the Python 3 Standard Library:
+#   - tkinter / ttk (GUI interface and canvas widgets)
+#   - sqlite3 (Embedded relational database)
+#   - threading (Background scanner & deployment engine)
+#   - json, csv (Compliance export)
+#   - datetime, time, random, math, dataclasses, typing
+#
+# Minimum requirement:
+#   Python 3.8+ with Tkinter support (standard in python.org and most OS packages)
+#
+# Optional Developer / Testing Dependencies (uncomment if required):
+# pytest>=7.0.0
+# flake8>=6.0.0

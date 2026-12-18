@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In : SecPatch Sentinel</title>
+  <!-- Exclude authentication portal from search engines -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- CSRF Token Hook for Enterprise Gateways -->
+  <meta name="csrf-token" content="secpatch-csrf-token-hook">
+
+  <!-- Self-hosted Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+  <!-- Pure Vanilla CSS Design System -->
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./site.css">
+
+  <style>
+    /* Dedicated clean, centered, calm login container */
+    .clean-login-viewport {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6) var(--space-4);
+      position: relative;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .clean-login-glow {
+      display: none;
+    }
+
+    .clean-login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: background-color var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+    }
+
+    .clean-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-6);
+    }
+
+    .demo-mode-chip {
+      background: var(--brand-accent-subtle);
+      border: 1px solid var(--brand-accent-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      line-height: var(--leading-normal);
+      margin-bottom: var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .demo-mode-chip a {
+      color: var(--brand-accent);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .demo-mode-chip a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessible Skip Navigation -->
+  <a href="#login-form" class="skip-link">Skip to sign in form</a>
+
+  <div class="clean-login-viewport">
+    <!-- Centered Clean Authentication Card -->
+    <main class="clean-login-card">
+      
+      <!-- Header: Logo + Theme Toggle -->
+      <div class="clean-card-header">
+        <a href="./index.html" class="brand-link" aria-label="SecPatch Sentinel Home">
+          <div class="brand-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-text-box">
+            <span class="brand-title">SECPATCH</span>
+            <span class="brand-subtitle">SENTINEL</span>
+          </div>
+        </a>
+
+        <!-- Dark / Light Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Switch theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <h1 style="font-size: var(--text-xl); font-weight: bold; margin-bottom: var(--space-1); color: var(--text-primary); letter-spacing: -0.01em;">
+        Sign in to your account
+      </h1>
+      <p style="color: var(--text-muted); font-size: var(--text-xs); margin-bottom: var(--space-5);">
+        Enter your work email and password to access the console.
+      </p>
+
+      <!-- Clean Demo Notification & Direct Console Link -->
+      <div class="demo-mode-chip">
+        <span>Demonstration sandbox active.</span>
+        <a href="../index.html#console">Launch console</a>
+      </div>
+
+      <!-- Offline Connection Warning -->
+      <div id="offline-banner" class="alert-banner alert-warning" role="alert">
+        <strong>Offline:</strong> Check your network connection.
+      </div>
+
+      <!-- Generic Authentication Error Banner -->
+      <div id="auth-error-banner" class="alert-banner alert-error" role="alert" aria-live="polite">
+        We couldn't sign you in. Check your details and try again.
+      </div>
+
+      <!-- Rate Limit Notice -->
+      <div id="auth-ratelimit-banner" class="alert-banner alert-warning" role="alert">
+        Too many sign-in attempts. Please wait 60 seconds before trying again.
+      </div>
+
+      <!-- Authentication Form -->
+      <form id="login-form" novalidate>
+        <!-- Work Email -->
+        <div class="form-group">
+          <label class="form-label" for="login-email">Work Email</label>
+          <input 
+            type="email" 
+            id="login-email" 
+            name="email" 
+            class="form-input" 
+            placeholder="admin@enterprise.com" 
+            autocomplete="username" 
+            required
+            aria-describedby="email-error"
+          >
+          <span id="email-error" class="form-error-msg" role="alert">Please enter a valid work email address.</span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label" for="login-password">Password</label>
+            <a href="#forgot" id="btn-forgot-password" style="font-size: var(--text-xs); color: var(--brand-accent); text-decoration: none;">Forgot password?</a>
+          </div>
+          <div class="input-password-wrapper">
+            <input 
+              type="password" 
+              id="login-password" 
+              name="password" 
+              class="form-input" 
+              placeholder="••••••••••••••••" 
+              autocomplete="current-password" 
+              required
+              aria-describedby="password-error caps-lock-msg"
+            >
+            <button type="button" id="password-toggle" class="password-toggle-btn" aria-label="Toggle password visibility">
+              Show
+            </button>
+          </div>
+          <span id="password-error" class="form-error-msg" role="alert">Please enter your password.</span>
+          <span id="caps-lock-msg" class="caps-lock-hint">Caps Lock is ON</span>
+        </div>
+
+<!-- Country / Location Selection -->
+        <div class="form-group" style="margin-top: var(--space-4);">
+          <label class="form-label" for="login-jurisdiction-select" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; display: block;">
+            Country / Location
+          </label>
+          <div class="jurisdiction-select-wrapper">
+            <select id="login-jurisdiction-select" class="jurisdiction-select" aria-label="Select country or territory">
+<option value="AF">🇦🇫 Afghanistan</option>
+                <option value="AL">🇦🇱 Albania</option>
+                <option value="DZ">🇩🇿 Algeria</option>
+                <option value="AD">🇦🇩 Andorra</option>
+                <option value="AO">🇦🇴 Angola</option>
+                <option value="AG">🇦🇬 Antigua and Barbuda</option>
+                <option value="AR">🇦🇷 Argentina</option>
+                <option value="AM">🇦🇲 Armenia</option>
+                <option value="AU">🇦🇺 Australia</option>
+                <option value="AT">🇦🇹 Austria</option>
+                <option value="AZ">🇦🇿 Azerbaijan</option>
+                <option value="BS">🇧🇸 Bahamas</option>
+                <option value="BH">🇧🇭 Bahrain</option>
+                <option value="BD">🇧🇩 Bangladesh</option>
+                <option value="BB">🇧🇧 Barbados</option>
+                <option value="BY">🇧🇾 Belarus</option>
+                <option value="BE">🇧🇪 Belgium</option>
+                <option value="BZ">🇧🇿 Belize</option>
+                <option value="BJ">🇧🇯 Benin</option>
+                <option value="BT">🇧🇹 Bhutan</option>
+                <option value="BO">🇧🇴 Bolivia</option>
+                <option value="BA">🇧🇦 Bosnia and Herzegovina</option>
+                <option value="BW">🇧🇼 Botswana</option>
+                <option value="BR">🇧🇷 Brazil</option>
+                <option value="BN">🇧🇳 Brunei</option>
+                <option value="BG">🇧🇬 Bulgaria</option>
+                <option value="BF">🇧🇫 Burkina Faso</option>
+                <option value="BI">🇧🇮 Burundi</option>
+                <option value="CV">🇨🇻 Cabo Verde</option>
+                <option value="KH">🇰🇭 Cambodia</option>
+                <option value="CM">🇨🇲 Cameroon</option>
+                <option value="CA">🇨🇦 Canada</option>
+                <option value="CF">🇨🇫 Central African Republic</option>
+                <option value="TD">🇹🇩 Chad</option>
+                <option value="CL">🇨🇱 Chile</option>
+                <option value="CN">🇨🇳 China</option>
+                <option value="CO">🇨🇴 Colombia</option>
+                <option value="KM">🇰🇲 Comoros</option>
+                <option value="CG">🇨🇬 Congo</option>
+                <option value="CD">🇨🇩 Congo (DRC)</option>
+                <option value="CR">🇨🇷 Costa Rica</option>
+                <option value="HR">🇭🇷 Croatia</option>
+                <option value="CU">🇨🇺 Cuba</option>
+                <option value="CY">🇨🇾 Cyprus</option>
+                <option value="CZ">🇨🇿 Czech Republic</option>
+                <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                <option value="DK">🇩🇰 Denmark</option>
+                <option value="DJ">🇩🇯 Djibouti</option>
+                <option value="DM">🇩🇲 Dominica</option>
+                <option value="DO">🇩🇴 Dominican Republic</option>
+                <option value="EC">🇪🇨 Ecuador</option>
+                <option value="EG">🇪🇬 Egypt</option>
+                <option value="SV">🇸🇻 El Salvador</option>
+                <option value="GQ">🇬🇶 Equatorial Guinea</option>
+                <option value="ER">🇪🇷 Eritrea</option>
+                <option value="EE">🇪🇪 Estonia</option>
+                <option value="SZ">🇸🇿 Eswatini</option>
+                <option value="ET">🇪🇹 Ethiopia</option>
+                <option value="FJ">🇫🇯 Fiji</option>
+                <option value="FI">🇫🇮 Finland</option>
+                <option value="FR">🇫🇷 France</option>
+                <option value="GA">🇬🇦 Gabon</option>
+                <option value="GM">🇬🇲 Gambia</option>
+                <option value="GE">🇬🇪 Georgia</option>
+                <option value="DE">🇩🇪 Germany</option>
+                <option value="GH">🇬🇭 Ghana</option>
+                <option value="GR">🇬🇷 Greece</option>
+                <option value="GD">🇬🇩 Grenada</option>
+                <option value="GT">🇬🇹 Guatemala</option>
+                <option value="GN">🇬🇳 Guinea</option>
+                <option value="GW">🇬🇼 Guinea-Bissau</option>
+                <option value="GY">🇬🇾 Guyana</option>
+                <option value="HT">🇭🇹 Haiti</option>
+                <option value="HN">🇭🇳 Honduras</option>
+                <option value="HK">🇭🇰 Hong Kong</option>
+                <option value="HU">🇭🇺 Hungary</option>
+                <option value="IS">🇮🇸 Iceland</option>
+                <option value="IN">🇮🇳 India</option>
+                <option value="ID">🇮🇩 Indonesia</option>
+                <option value="IR">🇮🇷 Iran</option>
+                <option value="IQ">🇮🇶 Iraq</option>
+                <option value="IE">🇮🇪 Ireland</option>
+                <option value="IL">🇮🇱 Israel</option>
+                <option value="IT">🇮🇹 Italy</option>
+                <option value="JM">🇯🇲 Jamaica</option>
+                <option value="JP">🇯🇵 Japan</option>
+                <option value="JO">🇯🇴 Jordan</option>
+                <option value="KZ">🇰🇿 Kazakhstan</option>
+                <option value="KE">🇰🇪 Kenya</option>
+                <option value="KI">🇰🇮 Kiribati</option>
+                <option value="KW">🇰🇼 Kuwait</option>
+                <option value="KG">🇰🇬 Kyrgyzstan</option>
+                <option value="LA">🇱🇦 Laos</option>
+                <option value="LV">🇱🇻 Latvia</option>
+                <option value="LB">🇱🇧 Lebanon</option>
+                <option value="LS">🇱🇸 Lesotho</option>
+                <option value="LR">🇱🇷 Liberia</option>
+                <option value="LY">🇱🇾 Libya</option>
+                <option value="LI">🇱🇮 Liechtenstein</option>
+                <option value="LT">🇱🇹 Lithuania</option>
+                <option value="LU">🇱🇺 Luxembourg</option>
+                <option value="MO">🇲🇴 Macao</option>
+                <option value="MG">🇲🇬 Madagascar</option>
+                <option value="MW">🇲🇼 Malawi</option>
+                <option value="MY">🇲🇾 Malaysia</option>
+                <option value="MV">🇲🇻 Maldives</option>
+                <option value="ML">🇲🇱 Mali</option>
+                <option value="MT">🇲🇹 Malta</option>
+                <option value="MH">🇲🇭 Marshall Islands</option>
+                <option value="MR">🇲🇷 Mauritania</option>
+                <option value="MU">🇲🇺 Mauritius</option>
+                <option value="MX">🇲🇽 Mexico</option>
+                <option value="FM">🇫🇲 Micronesia</option>
+                <option value="MD">🇲🇩 Moldova</option>
+                <option value="MC">🇲🇨 Monaco</option>
+                <option value="MN">🇲🇳 Mongolia</option>
+                <option value="ME">🇲🇪 Montenegro</option>
+                <option value="MA">🇲🇦 Morocco</option>
+                <option value="MZ">🇲🇿 Mozambique</option>
+                <option value="MM">🇲🇲 Myanmar</option>
+                <option value="NA">🇳🇦 Namibia</option>
+                <option value="NR">🇳🇷 Nauru</option>
+                <option value="NP">🇳🇵 Nepal</option>
+                <option value="NL">🇳🇱 Netherlands</option>
+                <option value="NZ">🇳🇿 New Zealand</option>
+                <option value="NI">🇳🇮 Nicaragua</option>
+                <option value="NE">🇳🇪 Niger</option>
+                <option value="NG">🇳🇬 Nigeria</option>
+                <option value="KP">🇰🇵 North Korea</option>
+                <option value="MK">🇲🇰 North Macedonia</option>
+                <option value="NO">🇳🇴 Norway</option>
+                <option value="OM">🇴🇲 Oman</option>
+                <option value="PK">🇵🇰 Pakistan</option>
+                <option value="PW">🇵🇼 Palau</option>
+                <option value="PS">🇵🇸 Palestine</option>
+                <option value="PA">🇵🇦 Panama</option>
+                <option value="PG">🇵🇬 Papua New Guinea</option>
+                <option value="PY">🇵🇾 Paraguay</option>
+                <option value="PE">🇵🇪 Peru</option>
+                <option value="PH">🇵🇭 Philippines</option>
+                <option value="PL">🇵🇱 Poland</option>
+                <option value="PT">🇵🇹 Portugal</option>
+                <option value="QA">🇶🇦 Qatar</option>
+                <option value="RO">🇷🇴 Romania</option>
+                <option value="RU">🇷🇺 Russia</option>
+                <option value="RW">🇷🇼 Rwanda</option>
+                <option value="KN">🇰🇳 Saint Kitts and Nevis</option>
+                <option value="LC">🇱🇨 Saint Lucia</option>
+                <option value="VC">🇻🇨 Saint Vincent and the Grenadines</option>
+                <option value="WS">🇼🇸 Samoa</option>
+                <option value="SM">🇸🇲 San Marino</option>
+                <option value="ST">🇸🇹 Sao Tome and Principe</option>
+                <option value="SA">🇸🇦 Saudi Arabia</option>
+                <option value="SN">🇸🇳 Senegal</option>
+                <option value="RS">🇷🇸 Serbia</option>
+                <option value="SC">🇸🇨 Seychelles</option>
+                <option value="SL">🇸🇱 Sierra Leone</option>
+                <option value="SG">🇸🇬 Singapore</option>
+                <option value="SK">🇸🇰 Slovakia</option>
+                <option value="SI">🇸🇮 Slovenia</option>
+                <option value="SB">🇸🇧 Solomon Islands</option>
+                <option value="SO">🇸🇴 Somalia</option>
+                <option value="ZA">🇿🇦 South Africa</option>
+                <option value="KR">🇰🇷 South Korea</option>
+                <option value="SS">🇸🇸 South Sudan</option>
+                <option value="ES">🇪🇸 Spain</option>
+                <option value="LK">🇱🇰 Sri Lanka</option>
+                <option value="SD">🇸🇩 Sudan</option>
+                <option value="SR">🇸🇷 Suriname</option>
+                <option value="SE">🇸🇪 Sweden</option>
+                <option value="CH">🇨🇭 Switzerland</option>
+                <option value="SY">🇸🇾 Syria</option>
+                <option value="TW">🇹🇼 Taiwan</option>
+                <option value="TJ">🇹🇯 Tajikistan</option>
+                <option value="TZ">🇹🇿 Tanzania</option>
+                <option value="TH">🇹🇭 Thailand</option>
+                <option value="TL">🇹🇱 Timor-Leste</option>
+                <option value="TG">🇹🇬 Togo</option>
+                <option value="TO">🇹🇴 Tonga</option>
+                <option value="TT">🇹🇹 Trinidad and Tobago</option>
+                <option value="TN">🇹🇳 Tunisia</option>
+                <option value="TR">🇹🇷 Turkey</option>
+                <option value="TM">🇹🇲 Turkmenistan</option>
+                <option value="TV">🇹🇻 Tuvalu</option>
+                <option value="UG">🇺🇬 Uganda</option>
+                <option value="UA">🇺🇦 Ukraine</option>
+                <option value="AE">🇦🇪 United Arab Emirates</option>
+                <option value="GB">🇬🇧 United Kingdom</option>
+                <option value="US" selected>🇺🇸 United States</option>
+                <option value="UY">🇺🇾 Uruguay</option>
+                <option value="UZ">🇺🇿 Uzbekistan</option>
+                <option value="VU">🇻🇺 Vanuatu</option>
+                <option value="VA">🇻🇦 Vatican City</option>
+                <option value="VE">🇻🇪 Venezuela</option>
+                <option value="VN">🇻🇳 Vietnam</option>
+                <option value="YE">🇾🇪 Yemen</option>
+                <option value="ZM">🇿🇲 Zambia</option>
+                <option value="ZW">🇿🇼 Zimbabwe</option>
+            </select>
+            <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-muted); display: flex;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimal Consent Box Alone -->
+        <div class="form-group" style="margin-top: var(--space-3); margin-bottom: var(--space-2);">
+          <label class="compliance-checkbox-label" for="login-consent-checkbox" style="display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--text-secondary); cursor: pointer; user-select: none; line-height: 1.4;">
+            <input type="checkbox" id="login-consent-checkbox" style="width: 14px; height: 14px; margin-top: 1px; cursor: pointer; accent-color: var(--brand-accent); flex-shrink: 0;">
+            <span id="login-consent-text">I acknowledge and agree to security audit logging and access policies.</span>
+          </label>
+          <div id="login-consent-warning" class="compliance-warning-msg" style="display: none; margin-top: 6px; padding: 6px 10px; border-radius: var(--radius-xs); background: var(--sev-critical-subtle); border: 1px solid var(--sev-critical-border); color: var(--sev-critical); font-size: 11px;">
+            Please check the consent box to continue.
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: var(--space-3); font-size: var(--text-sm);">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-text">Sign in</span>
+        </button>
+      </form>
+
+      <!-- Footer Help & Navigation Links -->
+      <div style="margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-hairline); text-align: center; font-size: var(--text-xs); color: var(--text-muted);">
+        <div>Need access? Contact your enterprise administrator.</div>
+        <div style="margin-top: var(--space-3);">
+          <a href="./index.html" style="color: var(--text-secondary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            Back to product overview
+          </a>
+        </div>
+        <div style="margin-top: var(--space-3); font-size: 11px;">
+          <a href="./privacy.html" style="color: var(--text-muted); text-decoration: underline;">Privacy Policy</a> &nbsp;•&nbsp; 
+          <a href="./terms.html" style="color: var(--text-muted); text-decoration: underline;">Terms of Service</a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Client-Side Authentication Controller -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. INTEGRATION CONSTANTS
+      // =====================================================================
+      const AUTH_CONFIG = {
+        // Set to '/api/v1/auth/login' when a real backend authentication service is active
+        ENDPOINT: null,
+        // Redirection target on successful authentication
+        REDIRECT_URL: '../index.html#console'
+      };
+
+      // =====================================================================
+      // 2. THEME PERSISTENCE
+      // =====================================================================
+      let savedTheme = localStorage.getItem('secpatch_theme');
+      if (!savedTheme) {
+        savedTheme = 'dark';
+        localStorage.setItem('secpatch_theme', 'dark');
+      }
+      document.documentElement.setAttribute('data-theme', savedTheme);
+
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme') || 'dark';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('secpatch_theme', next);
+        });
+      }
+
+      // =====================================================================
+      // 3. PASSWORD VISIBILITY TOGGLE & CAPS LOCK DETECTION
+      // =====================================================================
+      const passwordInput = document.getElementById('login-password');
+      const passwordToggle = document.getElementById('password-toggle');
+      const capsLockMsg = document.getElementById('caps-lock-msg');
+
+      if (passwordInput && passwordToggle) {
+        passwordToggle.addEventListener('click', () => {
+          const isPassword = passwordInput.getAttribute('type') === 'password';
+          passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+          passwordToggle.textContent = isPassword ? 'Hide' : 'Show';
+          passwordToggle.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+
+        passwordInput.addEventListener('keyup', (e) => {
+          if (capsLockMsg && e.getModifierState) {
+            const isCaps = e.getModifierState('CapsLock');
+            capsLockMsg.classList.toggle('visible', isCaps);
+          }
+        });
+      }
+
+      // =====================================================================
+      // 4. OFFLINE DETECTION
+      // =====================================================================
+      const offlineBanner = document.getElementById('offline-banner');
+      const updateOnlineStatus = () => {
+        if (offlineBanner) {
+          offlineBanner.classList.toggle('visible', !navigator.onLine);
+        }
+      };
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+
+      // =====================================================================
+      // 5. FORGOT PASSWORD HELPER
+      // =====================================================================
+      const btnForgot = document.getElementById('btn-forgot-password');
+      if (btnForgot) {
+        btnForgot.addEventListener('click', (e) => {
+          e.preventDefault();
+          alert('Enterprise Account Recovery: Please contact your IT Security Administrator or CISO office to reset credentials.');
+        });
+      }
+
+      // =====================================================================
+// 6. COUNTRY REGULATORY CONSENT RESTRICTION ENGINE
+      // =====================================================================
+      const STRICT_CONSENT_RESTRICTION_COUNTRIES = new Set([
+        // European Union 27 (GDPR Art. 7, Recital 32, CJEU Planet49 C-673/17)
+        'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 
+        'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+        // European Economic Area (EEA)
+        'IS', 'LI', 'NO',
+        // UK (UK GDPR / DPA 2018; ICO guidance), Switzerland (revFADP), European Microstates & Western Balkans
+        'GB', 'CH', 'AD', 'MC', 'SM', 'VA', 'AL', 'BA', 'ME', 'MK', 'RS',
+        // Americas: Strict Opt-in / Express Consent Regimes
+        // Canada (PIPEDA / Quebec Law 25), Brazil (LGPD Art. 8 §4), Argentina (Law 25.326),
+        // Colombia (Law 1581), Chile (Law 19.628), Mexico (LFPDPPP), Uruguay (Law 18.331), Peru (Law 29733)
+        'CA', 'BR', 'AR', 'CO', 'CL', 'MX', 'UY', 'PE',
+        // Asia-Pacific: Statutory Prohibitions on Pre-ticked Boxes & Explicit Opt-in Mandates
+        // India (DPDP Act 2023 §6), China (PIPL Art. 13-14), Singapore (PDPA 2020 §12.8),
+        // South Korea (PIPA Art. 22), Japan (APPI), Australia (Privacy Act 1988 OAIC),
+        // New Zealand (Privacy Act 2020), Thailand (PDPA), Indonesia (PDP Law 2022),
+        // Vietnam (Decree 13/2023), Philippines (DPA 2012), Malaysia (PDPA), Taiwan (PDPA), Hong Kong (PDPO)
+        'IN', 'CN', 'SG', 'KR', 'JP', 'AU', 'NZ', 'TH', 'ID', 'VN', 'PH', 'MY', 'TW', 'HK',
+        // Middle East: Explicit Statutory Consent Required
+        // Saudi Arabia (PDPL), UAE (Decree-Law 45/2021), Israel (PPL), Qatar (Law 13/2016), Bahrain (Law 30/2018), Turkey (KVKK 6698), Egypt (Law 151/2020)
+        'SA', 'AE', 'IL', 'QA', 'BH', 'TR', 'EG',
+        // Africa: Affirmative Opt-in Mandates
+        // South Africa (POPIA), Nigeria (NDPA 2023 §26), Kenya (DPA 2019), Morocco (Law 09-08), Ghana (Act 843), Uganda (DPPA 2019), Rwanda (Law 058/2021), Mauritius (DPA 2017)
+        'ZA', 'NG', 'KE', 'MA', 'GH', 'UG', 'RW', 'MU'
+      ]);
+
+      function updateCountryConsent(countryCode) {
+        const isRestricted = STRICT_CONSENT_RESTRICTION_COUNTRIES.has(countryCode);
+        const checkboxEl = document.getElementById('login-consent-checkbox');
+        const warnEl = document.getElementById('login-consent-warning');
+
+        if (checkboxEl) {
+          // If country has restrictions about checkboxes: NOT prefilled (false)
+          // Otherwise: prefilled (true)
+          checkboxEl.checked = !isRestricted;
+        }
+        if (warnEl) {
+          warnEl.style.display = 'none';
+        }
+      }
+
+      const jurisdictionSelect = document.getElementById('login-jurisdiction-select');
+      if (jurisdictionSelect) {
+        jurisdictionSelect.addEventListener('change', (e) => {
+          updateCountryConsent(e.target.value);
+        });
+        updateCountryConsent(jurisdictionSelect.value);
+      }
+
+      const consentCheckbox = document.getElementById('login-consent-checkbox');
+      if (consentCheckbox) {
+        consentCheckbox.addEventListener('change', () => {
+          const warnEl = document.getElementById('login-consent-warning');
+          if (consentCheckbox.checked && warnEl) {
+            warnEl.style.display = 'none';
+          }
+        });
+      }
+
+      // =====================================================================
+      // 7. FORM VALIDATION & SUBMISSION
+      // =====================================================================
+      const form = document.getElementById('login-form');
+      const emailInput = document.getElementById('login-email');
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      const errorBanner = document.getElementById('auth-error-banner');
+      const submitBtn = document.getElementById('btn-submit');
+
+      const validateEmail = (email) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      };
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          let hasError = false;
+          let firstInvalid = null;
+
+          emailInput.classList.remove('invalid');
+          emailError.classList.remove('visible');
+          passwordInput.classList.remove('invalid');
+          passwordError.classList.remove('visible');
+          if (errorBanner) errorBanner.classList.remove('visible');
+
+          if (!emailInput.value.trim() || !validateEmail(emailInput.value.trim())) {
+            emailInput.classList.add('invalid');
+            emailError.classList.add('visible');
+            hasError = true;
+            if (!firstInvalid) firstInvalid = emailInput;
+          }
+
+          if (!passwordInput.value) {
+            passwordInput.classList.add('invalid');
+            passwordError.classList.add('visible');
+            hasError = true;
+            if (!firstInvalid) firstInvalid = passwordInput;
+          }
+
+          // Check Country Consent Validation
+          const warnEl = document.getElementById('login-consent-warning');
+          if (!consentCheckbox || !consentCheckbox.checked) {
+            if (warnEl) {
+              warnEl.style.display = 'block';
+            }
+            if (!firstInvalid) firstInvalid = consentCheckbox;
+            hasError = true;
+          } else {
+            if (warnEl) warnEl.style.display = 'none';
+          }
+
+          if (hasError) {
+            firstInvalid.focus();
+            return;
+          }
+
+          submitBtn.classList.add('loading');
+          submitBtn.disabled = true;
+
+          // When endpoint is unconfigured in demo environment
+          if (!AUTH_CONFIG.ENDPOINT) {
+            setTimeout(() => {
+              window.location.href = AUTH_CONFIG.REDIRECT_URL;
+            }, 350);
+            return;
+          }
+
+          // Real backend authentication
+          try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const res = await fetch(AUTH_CONFIG.ENDPOINT, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+              },
+              body: JSON.stringify({
+                email: emailInput.value.trim(),
+                password: passwordInput.value
+              })
+            });
+
+            if (res.ok) {
+              window.location.href = AUTH_CONFIG.REDIRECT_URL;
+            } else if (res.status === 429) {
+              const rateBanner = document.getElementById('auth-ratelimit-banner');
+              if (rateBanner) rateBanner.classList.add('visible');
+            } else {
+              if (errorBanner) {
+                errorBanner.textContent = "We couldn't sign you in. Check your details and try again.";
+                errorBanner.classList.add('visible');
+              }
+            }
+          } catch (err) {
+            if (errorBanner) {
+              errorBanner.textContent = "Network error. Unable to reach authentication server.";
+              errorBanner.classList.add('visible');
+            }
+          } finally {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
