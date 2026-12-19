@@ -26,6 +26,11 @@ share/python-wheels/
 *.egg
 MANIFEST
 
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
 # macOS
 .DS_Store
 .AppleDouble
@@ -34,6 +39,8 @@ __MACOSX/
 
 # Environments
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/
@@ -41,19 +48,28 @@ ENV/
 env.bak/
 venv.bak/
 
-# SQLite databases & temp files
+# SQLite databases, logs & temp files
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.log
+logs/
 
 # SSL/TLS Private Keys & Certificates
+*.key
+*.pem
 deploy/nginx/certs/*.key
 deploy/nginx/certs/*.crt
 
-# IDEs
+# IDEs & local agent tooling
 .vscode/
 .idea/
+.agents/
+skills-lock.json
+audit_report.txt
 
 # Node dependencies
 node_modules/

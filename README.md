@@ -1,158 +1,213 @@
-# SecPatch Sentinel — Patch Operations Simulator
-
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
-[![GUI](https://img.shields.io/badge/GUI-Tkinter%20%2F%20TTK-cyan.svg)]()
-[![Database](https://img.shields.io/badge/Database-SQLite3-emerald.svg)]()
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](./LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-7%20Passed-brightgreen.svg)]()
+# SecPatch Sentinel — Enterprise Patch Operations & GRC Simulator
 
 > [!IMPORTANT]
-> **DEMO MODE — SIMULATED DATA / NO LIVE ENDPOINT ACTIONS**  
-> **SecPatch Sentinel** is an educational and portfolio **Patch Operations Simulator** engineered to model enterprise security patching workflows, multi-stage approval gates, vulnerability remediation queues, and compliance derivation.  
-> **It does not perform real network scanning, execute remote agent commands, physically isolate host network interfaces, or install live software patches.** All hosts, vulnerabilities, telemetry, and network traffic values are generated within a safe, isolated local SQLite simulation sandbox.
+> **SIMULATED ENVIRONMENT — FOR LEARNING & DEMONSTRATION ONLY**
+> **SecPatch Sentinel** is a cybersecurity and Governance, Risk, and Compliance (GRC) portfolio project modeling enterprise vulnerability prioritization, patch approval gates, compliance SLA derivation, and multi-tenant security controls.
+> **It does not scan live networks, deploy real software updates, or isolate real host network interfaces.** All endpoints, advisories, and telemetry are deterministic local simulations.
 
 ---
 
-## 📸 Key Features & System Capabilities
+## Overview
 
-- **Zero-Dependency Native Execution**: Built exclusively with Python standard libraries (`tkinter`, `ttk`, `sqlite3`, `threading`, `json`, `csv`)—runs out-of-the-box on Windows, macOS, and Linux without requiring `pip install`.
-- **Derived Compliance & Risk Scoring**:
-  - Compliance SLA percentage is dynamically derived from outstanding unmitigated findings and active compensating control exceptions. Resolving a single CVE does not falsely mark an asset compliant if other critical vulnerabilities remain.
-  - Asset risk scores (0.0–10.0) are calculated dynamically using CVSS 3.1 scores weighted by asset criticality tiers (Tier 1 Mission-Critical, Tier 2 Business Ops, Tier 3 Support).
-- **Prioritized Remediation Queue**:
-  - Deterministically ranks vulnerabilities based on a composite risk formula: `(CVSS × 10) + Asset Criticality + Exploit Status + SLA Overdue Penalty`.
-  - Factors in real-world exploit availability (`ACTIVE_EXPLOIT`, `POC_AVAILABLE`, `THEORETICAL`).
-- **Controlled Deployment Workflow**:
-  - **Approval Gate**: Enforces that security advisories must be in `APPROVED` status before deployment pipelines can be initialized.
-  - **Target Group & Platform Applicability**: Evaluates target groups and strictly matches operating system compatibility (e.g. Windows kernel advisories only target Windows systems; Linux kernel updates only target Ubuntu/RHEL nodes).
-  - **Per-Device Progress Tracking**: Tracks individual endpoint states through realistic stages: `PLANNED` ➔ `SCHEDULED` ➔ `RUNNING` ➔ `REBOOT_PENDING` ➔ `VERIFYING` ➔ `COMPLETED` / `FAILED`.
-  - **Operational Controls**: Safe simulated controls to Pause, Resume, Cancel, Retry Failed nodes, and execute post-patch Verification.
-- **Simulated Incident Response Containment**:
-  - Models host isolation drills with confirmation dialogs, explicit simulation disclaimers, business justification reasons, and duration windows.
-- **Policy Exceptions & Compensating Control Waivers**:
-  - Formal workflow to log time-bounded risk exceptions with business justifications, approvers, and expiry dates to temporarily exempt air-gapped or legacy systems from breaking SLA compliance.
-- **Truthful Operational Reporting**:
-  - Exports structured CSV and JSON operational summary and audit trail reports clearly labeled as simulated demonstration data (no false claims of formal SOC 2, ISO 27001, or HIPAA certification).
-- **Safe Reset Demo Data Action**:
-  - User-confirmed action to restore the local SQLite database back to the clean, deterministic baseline dataset at any time.
+SecPatch Sentinel provides two local interfaces and a FastAPI security backend:
+
+1. **Native Desktop Simulator (`main.py`)**: A zero-dependency Python/Tkinter SOC operations console backed by SQLite (`patch_management.db`) with a live background deployment worker, interactive 3D-projected fleet globe, risk waivers, and CSV/JSON operational report exports.
+2. **Web Operations Console (`index.html`, `ui-v2/`, `site/`)**: An air-gapped HTML/CSS/JS presentation console featuring Dark/Light themes, an interactive 3D canvas globe, staged rollout rings, a command palette (`Cmd+K` / `Ctrl+K`), and a GDPR/DPDP-aware consent modal.
+3. **FastAPI Security API (`api/server.py`)**: A REST API implementing Argon2id password hashing, dual-token JWT authentication with refresh rotation, RFC 6238 TOTP MFA enrollment/verification, RBAC permission enforcement, and HMAC-SHA256 agent heartbeat verification.
 
 ---
 
-## 🏛️ System Architecture
+## Architecture
 
-```
-Security Patch Management Dashboard/
-├── README.md                 # Complete project documentation & operational boundaries
-├── LICENSE                   # MIT License
-├── requirements.txt          # Standard-library notes & optional dev dependencies
-├── .gitignore                # Release packaging exclusions
-├── config.py                 # Simulator configuration, theme constants, SLA policies
-├── main.py                   # Primary application entry point (Modular architecture)
-├── run.sh                    # Unix/macOS launcher script (executable)
-├── run.bat                   # Windows batch script launcher
-├── run.ps1                   # Windows PowerShell launcher
-├── patch_management.db       # Embedded SQLite database (auto-migrating)
-├── core/
-│   ├── models.py             # Dataclasses (Asset, PatchAdvisory, DeploymentJob, DeploymentTarget, etc.)
-│   ├── database.py           # SQLite layer, schema migration v2, foreign keys, deterministic seed
-│   └── engine.py             # Background mock telemetry & device-level deployment workers
-├── gui/
-│   ├── theme.py              # Dark SOC cyber TTK theme ("clam" engine)
-│   ├── widgets.py            # Canvas controls (Donut Gauge, CVSS Bar Chart, Line Graph, KPI Cards)
-│   ├── app.py                # Main window layout, persistent DEMO banner, UTC clock, status bar
-│   └── tabs/
-│       ├── dashboard_tab.py  # Prioritized remediation queue, KPIs, explainable traffic chart
-│       ├── assets_tab.py     # Endpoints inventory, criticality tiers, simulated incident isolation
-│       ├── patches_tab.py    # Advisory catalog, exploit status, approval gate, targeted rollout
-│       ├── deployments_tab.py# Two-tier pipeline: active jobs & individual device targets
-│       ├── audit_tab.py      # Structured audit trail & truthful operational report export
-│       └── simulator_tab.py  # Threat outbreak drill, controlled campaign, risk waivers
-└── tests/
-    └── test_simulator.py     # Automated unit & integration test suite (7 tests)
+```mermaid
+flowchart TD
+    User["Operator / Auditor"] --> Web["Web Console (index.html + ui-v2)"]
+    User --> Desktop["Desktop GUI (main.py + Tkinter)"]
+    User --> API["FastAPI REST API (api/server.py)"]
+
+    Desktop --> Engine["Threaded PatchEngine (core/engine.py)"]
+    Desktop --> SQLite[("SQLite 3 (core/database.py)")]
+    Engine --> SQLite
+
+    API --> Auth["Auth, JWT, RBAC & TOTP MFA (core/security/auth.py)"]
+    API --> AgentProto["HMAC-SHA256 Agent Protocol (core/security/agent_protocol.py)"]
+    API --> SQLite
+
+    Docker["Docker Compose Stack (Optional)"] --> Nginx["Nginx Edge Proxy (TLS + Rate Limits)"]
+    Nginx --> API
+    Docker --> Postgres[("PostgreSQL 16 + RLS Schema (deploy/postgres/init-rls.sql)")]
+    Docker --> Redis[("Redis 7 Nonce / Cache")]
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## Key Features
 
-### Prerequisites
-- **Python 3.8 or higher** with Tkinter support (standard in standard python.org distributions and Linux package managers).
+- **Derived Fleet Compliance**: An endpoint is marked `COMPLIANT` only when **all** applicable findings are installed or covered by an active, non-expired risk waiver (and no reboot is pending in SQLite). Fixing one CVE never falsely marks a host compliant while other critical CVEs remain.
+- **Deterministic Risk Prioritization**: Ranks remediation items using CVSS 3.1, exploit availability, asset criticality tier, SLA breach penalties, and active compensating-control waivers.
+- **Approval Gate & OS-Aware Rollout**: Enforces `APPROVED` advisory status before creating deployment jobs, filters targets by OS applicability (`Windows Server`, `Windows 11`, `Ubuntu`, `RHEL`, `macOS`), and tracks per-device stages (`RUNNING` → `REBOOT_PENDING` / `VERIFYING` → `COMPLETED`).
+- **Compensating Control Waivers**: Time-bounded risk exceptions with approver attribution and expiry checks (`patch_exceptions`).
+- **RBAC, JWT Rotation & TOTP MFA**: Four-tier RBAC (`SUPERADMIN`, `ADMIN`, `OPERATOR`, `AUDITOR`), rotating single-use refresh tokens, and RFC 6238 TOTP MFA enrollment/verification.
+- **Append-Only Audit Trail & Reporting**: UTC ISO-8601 audit logging with correlation IDs and CSV/JSON exports explicitly watermarked as simulated data.
 
-### Running on macOS / Linux
+---
 
-In your terminal:
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Desktop GUI** | Python 3.8+, `tkinter`, `ttk`, `sqlite3`, `threading`, `csv`, `json` (zero external `pip` dependencies) |
+| **Web Frontend** | Vanilla HTML5, CSS3 custom tokens, ES6 JavaScript (`ui-v2/`, `site/`), `vite` (dev server) |
+| **Backend API** | FastAPI, Uvicorn, Pydantic v2, `httpx` |
+| **Auth & Security** | `argon2-cffi` (with PBKDF2-SHA256 fallback), `pyjwt[crypto]`, `hmac`/`hashlib`/`secrets` (RFC 6238 TOTP & HMAC-SHA256) |
+| **Data & Infra** | SQLite 3 (active simulator/API store), PostgreSQL 16 RLS schema (`asyncpg`), Redis 7, Nginx 1.25, Docker Compose |
+| **Testing** | Python `unittest`, Starlette `TestClient`, Node.js verification scripts |
+
+---
+
+## How Risk & Compliance Scoring Work
+
+### 1. Remediation Priority Score (`core/database.py` & `config.py`)
+
+Each open finding (`MISSING`, `FAILED`, `SCHEDULED`, `INSTALLING`) is ranked deterministically:
+
+$$\text{Priority Score} = (\text{CVSS} \times 10) + \text{Exploit Bonus} + \text{Asset Criticality} + \text{Overdue Penalty} - \text{Waiver Adjustment}$$
+
+| Factor | Values |
+|---|---|
+| **Base CVSS** | `cvss_score * 10.0` (0–100) |
+| **Exploit Status** | `+25.0` (`ACTIVE_EXPLOIT`), `+10.0` (`POC_AVAILABLE`), `+0.0` (`THEORETICAL` / `NONE`) |
+| **Asset Criticality** | `+25` (`TIER_1_MISSION_CRITICAL`), `+15` (`TIER_2_BUSINESS_OPS`), `+5` (`TIER_3_SUPPORT`) |
+| **SLA Overdue Penalty** | `+30.0` when `sla_due_at < now` (SLA windows: Critical `48h`, High `120h`, Medium `360h`, Low `720h`) |
+| **Active Waiver** | `-50.0` if exempted by an active, non-expired exception |
+
+### 2. Per-Asset Risk Score (`0.0` – `10.0`)
+
+- **Non-compliant asset with unmitigated findings**: `min(10.0, round(max_unmitigated_cvss * multiplier, 1))`, where `multiplier` is `1.0` (Tier 1), `0.8` (Tier 2), or `0.6` (Tier 3).
+- **Compliant asset (zero unmitigated findings)**: `1.0` in SQLite (`3.5` if `reboot_pending` is true), or `0.2` in the web console.
+
+### 3. Fleet Compliance Score
+
+$$\text{Compliance \%} = \text{round}\left(\frac{\text{Compliant Assets}}{\text{Total Assets}} \times 100,\ 1\right)$$
+
+The baseline dataset seeds **20 endpoints** across 6 regions (`Windows Server`, `Windows 11`, `Ubuntu`, `RHEL`, `macOS`) and **10 CVE advisories**, starting at **20.0%** compliance (`4/20` compliant hosts).
+
+---
+
+## RBAC & Demo-Only Credentials
+
+The FastAPI backend enforces capabilities via `require_permission()` in [core/security/auth.py](./core/security/auth.py):
+
+| Role | Key Capabilities |
+|---|---|
+| `SUPERADMIN` | `tenant:manage`, `users:manage`, `policies:write`, `patches:deploy`, `assets:quarantine`, `audit:read`, `audit:export`, `reports:generate` |
+| `ADMIN` | `users:manage`, `policies:write`, `patches:deploy`, `assets:quarantine`, `audit:read`, `audit:export`, `reports:generate` |
+| `OPERATOR` | `patches:deploy`, `scans:trigger`, `assets:read`, `audit:read`, `reports:generate` |
+| `AUDITOR` | `assets:read`, `advisories:read`, `audit:read`, `audit:export`, `reports:generate` |
+
+### Demo Accounts (Non-Production Only)
+
+Demo accounts in [api/server.py](./api/server.py) are **only loaded when `ENVIRONMENT` is not `production`/`prod`**:
+
+| Email | Password | Role | Endpoint Scope |
+|---|---|---|---|
+| `admin@enterprise.com` | `EnterpriseSuperAdmin!2026` | `ADMIN` | Full patch approval (`policies:write`) & deployment (`patches:deploy`) |
+| `operator@enterprise.com` | `OperatorDeploy!2026` | `OPERATOR` | Patch deployment (`patches:deploy`), no advisory approval |
+| `auditor@compliance.org` | `AuditorReadOnly!2026` | `AUDITOR` | Read-only assets, advisories, compliance, and audit export |
+
+*Client-side web login form ([index.html](./index.html)) pre-fills `admin@enterprise.com` / `SecOps2026!` strictly for offline UI navigation.*
+
+---
+
+## Localhost Setup & Run Instructions
+
+### 1. Desktop GUI Simulator (Zero Dependencies)
+
+Requires Python 3.8+ with Tkinter:
+
 ```bash
+# macOS / Linux
 ./run.sh
-```
-Or directly with Python 3:
-```bash
+# or
 python3 main.py
 ```
 
-### Running on Windows
+On Windows: `run.bat` or `.\run.ps1`.
 
-- **Option A (Recommended)**: Double-click **`run.bat`** in the project directory.
-- **Option B (PowerShell)**: Run `.\run.ps1` in PowerShell.
-- **Option C (Command Line)**: Run `python main.py` or `py main.py`.
+### 2. Web Operations Console
 
----
-
-## 🧪 Running Automated Tests
-
-A dedicated test suite validates the core security operations business rules:
-- Advisory approval gate enforcement before rollout
-- Correct device targeting and OS platform filtering
-- Derived compliance calculation (partial remediation does not mask remaining findings)
-- Policy exceptions and waiver expiration
-- Individual device target stage tracking and verification
-- Simulated host isolation containment and audit trail
-
-To run the automated test suite:
 ```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` (landing page, `#login`, and `#console`).
+Or serve statically without Node:
+
+```bash
+python3 -m http.server 8080
+```
+
+### 3. FastAPI Backend API
+
+```bash
+cp .env.example .env
+pip install -r requirements-prod.txt
+uvicorn api.server:app --reload --port 8000
+```
+
+Swagger UI (non-production only): `http://localhost:8000/docs`.
+
+### 4. Automated Tests & Verification
+
+```bash
+# Python unit & FastAPI integration tests
 python3 -m unittest discover -s tests -v
+
+# Cryptographic & SaaS contract suite
+python3 scripts/test_saas_security.py
+
+# Web DOM contract & SLA progression checks
+node scripts/verify_dom_contract.js index.html
+node scripts/verify_compliance_ui.cjs
+node scripts/test_deployment_flow.cjs
 ```
 
 ---
 
-## 🛡️ User Interface Walkthrough
+## Screenshots
 
-### 1. Operations Dashboard
-- **Telemetry KPIs**: Live derived compliance percentage, total endpoints, overdue critical findings, active deployments, and completed jobs.
-- **Derived Compliance Gauge & CVSS Breakdown**: Vector donut ring and horizontal severity distribution.
-- **Simulated Deployment Traffic**: Deterministic network transfer graph calculated directly from active worker threads.
-- **Prioritized Remediation Queue**: Table sorted by composite risk score to direct operators to the highest-risk unmitigated findings first.
+*Place rendered screenshots in `docs/screenshots/` and update paths below:*
 
-### 2. Endpoints Inventory
-- Comprehensive asset metadata: Hostname, IP address, OS/version, Group, Criticality (`TIER_1_MISSION_CRITICAL`, `TIER_2_BUSINESS_OPS`, `TIER_3_SUPPORT`), and Owner.
-- **Simulated Incident Isolation**: Select any node and trigger a containment drill with reason and duration.
-
-### 3. Advisory Catalog & Approvals
-- Review vendor CVE advisories with CVSS 3.1 scores, exploit availability (`ACTIVE_EXPLOIT`, `POC_AVAILABLE`, `THEORETICAL`), and reboot requirements.
-- Approve pending advisories to unlock the **Launch Rollout Pipeline** dialog.
-
-### 4. Simulated Deployments
-- **Two-tier tracking**: Select any campaign in the top table to view real-time progression across individual device targets in the bottom table.
-- Use **Pause**, **Cancel**, **Retry Failed**, and **Verify Completion** controls to manage rollouts.
-
-### 5. Audit & Reports
-- Structured, append-only log capturing timestamp (UTC ISO-8601), actor, action, affected entity, and campaign correlation ID.
-- One-click **Export Operational CSV** and **Export Operational JSON** with built-in disclaimers.
-
-### 6. Scenario Simulator & Waivers
-- **Zero-Day Outbreak Drill**: Injects an unapproved critical CVSS 9.9 advisory (`CVE-2026-99001`) onto Tier 1 assets to test incident triage.
-- **Controlled Remediation Campaign**: Demonstrates the full approval-to-deployment workflow automatically.
-- **Compensating Control Waivers**: Create and revoke formal policy risk exceptions.
+| View | Preview |
+|---|---|
+| **Overview & Compliance Posture (Dark Mode)** | `![Overview Dark](docs/screenshots/overview-dark.png)` *(placeholder)* |
+| **Overview & Compliance Posture (Light Mode)** | `![Overview Light](docs/screenshots/overview-light.png)` *(placeholder)* |
+| **Endpoints Inventory & 3D Fleet Globe** | `![Endpoints Globe](docs/screenshots/endpoints-globe.png)` *(placeholder)* |
+| **Desktop Tkinter Simulator** | `![Desktop GUI](docs/screenshots/desktop-gui.png)` *(placeholder)* |
 
 ---
 
-## ⚠️ Demonstration Boundaries & Limitations
+## Known Limitations
 
-1. **Simulated State Only**: All assets, vulnerabilities, and installation logs exist solely inside the local SQLite database (`patch_management.db`). No network probes or live agent daemons are launched.
-2. **Deterministic Baseline**: The default dataset is seeded deterministically (`seed_deterministic_data`) to ensure consistent behavior during presentations.
-3. **Reset Action**: Clicking **`↺ Reset Demo Data`** in the top banner re-seeds the baseline dataset without needing manual database deletion.
+- **All endpoint actions are simulated**: Scanning, patch installation, host reboots, and network quarantine only update local SQLite tables or in-memory browser state. No real OS package managers, SSH/WinRM sessions, or firewall rules are invoked.
+- **Hardcoded CVE catalog**: The 10 baseline CVEs (plus the simulated zero-day drill `CVE-2026-99001`) are static sample data; live NVD/vendor feed ingestion is not implemented.
+- **Web UI state is client-side only**: `index.html` / `ui-v2/` runs on in-memory JavaScript data (`ui-v2/data.js`). The web login screen validates form inputs client-side and navigates to `#console` rather than authenticating against FastAPI.
+- **FastAPI persistence uses SQLite & in-memory stores**: `api/server.py` currently uses `core/database.py` (SQLite) for fleet/audit queries and process-memory dictionaries for demo users, rotated refresh tokens, and agent HMAC secrets. The PostgreSQL Row-Level Security schema (`deploy/postgres/init-rls.sql`) and `core/security/tenant_context.py` are prepared for multi-tenant deployment but are not yet wired into FastAPI route handlers.
+- **GUI actor labels are hardcoded**: In the Tkinter desktop app (`gui/app.py`, `gui/tabs/*.py`) and web UI (`ui-v2/app.js`), audit actor strings (`"SecOpsLead"`, `"SecOpsOperator"`, `"SecOpsAuditor"`, `"SecAdmin"`, `"SecOps Automated Kernel"`) are static labels rather than authenticated user identities.
+- **MFA scope**: RFC 6238 TOTP enrollment/verification is implemented in the FastAPI backend (`/api/v1/auth/mfa/enroll`, `/api/v1/auth/mfa/verify`), while email/SMS OTP and frontend QR enrollment screens are not implemented.
 
 ---
 
-## 📜 License
+## Future Work
+
+- Wire `api/server.py` to PostgreSQL (`asyncpg`) with transactional `tenant_database_scope` RLS enforcement and Redis-backed refresh token / nonce storage.
+- Connect the `ui-v2` web console to live FastAPI endpoints with authenticated sessions and role-aware UI controls.
+- Add scheduled NVD / CISA KEV advisory ingestion and signed SBOM/artifact verification.
+- Build a lightweight read-only host agent binary implementing the HMAC-SHA256 enrollment and heartbeat protocol.
+
+---
+
+## License
 
 Distributed under the **MIT License**. See [LICENSE](./LICENSE) for details.

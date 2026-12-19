@@ -1,18 +1,17 @@
 """
-SecPatch Sentinel Enterprise — High-Performance Multi-Tenant REST API Server
-Built with FastAPI, Argon2id, Dual-Token JWT, and HMAC-SHA256 Agent Protocol.
+SecPatch Sentinel Enterprise — Multi-Tenant REST API Server (Simulation / Demo)
+Built with FastAPI, Argon2id, Dual-Token JWT, RFC 6238 TOTP MFA, and HMAC-SHA256 Agent Protocol.
 """
+import hashlib
 import os
 import sys
-import time
 import uuid
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Depends, HTTPException, Request, Response, Header, status
+from fastapi import FastAPI, Depends, HTTPException, Request, Response, Header, Body, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
 
 # Ensure project root is in python path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,17 +27,23 @@ from core.security.auth import (
 )
 from core.security.agent_protocol import (
     hash_enrollment_token, generate_agent_credentials,
-    verify_agent_heartbeat, MAX_TIMESTAMP_DRIFT_SECONDS
+    verify_agent_heartbeat
 )
+
+
+def _is_production() -> bool:
+    """Return True when ENVIRONMENT is explicitly configured for production."""
+    return os.getenv("ENVIRONMENT", "development").strip().lower() in ("production", "prod")
+
 
 # =============================================================================
 # Application Initialization & Security Configuration
 # =============================================================================
 app = FastAPI(
-    title="SecPatch Sentinel Enterprise API",
-    version="3.6.0-PROD",
+    title="SecPatch Sentinel Enterprise API (Demo)",
+    version="3.6.0-DEMO",
     description="Multi-tenant endpoint vulnerability remediation, agent telemetry, and compliance derivation engine.",
-    docs_url="/docs" if os.getenv("ENVIRONMENT") != "production" else None,
+    docs_url="/docs" if not _is_production() else None,
     redoc_url=None
 )
 
@@ -55,23 +60,87 @@ app.add_middleware(
     expose_headers=["X-Request-ID"]
 )
 
-# Shared Database Layer (Defaulting to SQLite simulator or postgres adapter)
+# Shared Database Layer (SQLite simulator backend)
 db_manager = DatabaseManager()
 
-# Ephemeral storage for demo lead submissions (or database in full cluster)
+# Ephemeral in-memory stores for demo simulation
 _demo_requests = []
 
-# Mock Agent Registry for HMAC secrets: agent_id -> secret_hex
-# In full PostgreSQL deployment, backed by `endpoints.agent_secret_hash`
-_agent_secrets_cache: Dict[str, str] = {
-    # Pre-seeded test agent
-    "00000000-0000-0000-0000-000000000001": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
-}
+# Refresh token ledger keyed by SHA-256(token) -> session metadata
+_refresh_token_store: Dict[str, Dict[str, Any]] = {}
+
+
+def _hash_refresh_token(token: str) -> str:
+    """Hash opaque refresh token before storing or looking it up in memory."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _build_demo_users() -> Dict[str, Dict[str, Any]]:
+    """
+    DEMO-ONLY seeded accounts, loaded exclusively when ENVIRONMENT != production.
+    In production deployments, user authentication must query a persistent database.
+    """
+    if _is_production():
+        return {}
+    return {
+        "admin@enterprise.com": {
+            "id": "usr_admin_01",
+            "email": "admin@enterprise.com",
+            "role": UserRole.ADMIN,
+            "pass_hash": hash_password("EnterpriseSuperAdmin!2026"),
+            "mfa_enabled": False,
+            "mfa_secret": None,
+            "mfa_pending_secret": None,
+        },
+        "operator@enterprise.com": {
+            "id": "usr_operator_01",
+            "email": "operator@enterprise.com",
+            "role": UserRole.OPERATOR,
+            "pass_hash": hash_password("OperatorDeploy!2026"),
+            "mfa_enabled": False,
+            "mfa_secret": None,
+            "mfa_pending_secret": None,
+        },
+        "auditor@compliance.org": {
+            "id": "usr_auditor_01",
+            "email": "auditor@compliance.org",
+            "role": UserRole.AUDITOR,
+            "pass_hash": hash_password("AuditorReadOnly!2026"),
+            "mfa_enabled": False,
+            "mfa_secret": None,
+            "mfa_pending_secret": None,
+        },
+    }
+
+
+def _build_initial_agent_cache() -> Dict[str, str]:
+    """DEMO-ONLY pre-seeded test agent HMAC key, disabled when ENVIRONMENT == production."""
+    if _is_production():
+        return {}
+    return {
+        "00000000-0000-0000-0000-000000000001": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+    }
+
+
+_demo_users: Dict[str, Dict[str, Any]] = _build_demo_users()
+_agent_secrets_cache: Dict[str, str] = _build_initial_agent_cache()
+
+
+def _find_user_by_id(user_id: str) -> Optional[Dict[str, Any]]:
+    """Locate an active demo user record by user ID when not in production."""
+    if _is_production():
+        return None
+    for user in _demo_users.values():
+        if user["id"] == user_id:
+            return user
+    return None
+
 
 # =============================================================================
 # Request / Response Models
 # =============================================================================
 EMAIL_REGEX = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
 
 class LoginRequest(BaseModel):
     email: str = Field(..., pattern=EMAIL_REGEX, description="Corporate email address")
@@ -79,13 +148,25 @@ class LoginRequest(BaseModel):
     tenant_id: Optional[str] = "ten_enterprise_default"
     totp_code: Optional[str] = None
 
+
 class RefreshTokenRequest(BaseModel):
     refresh_token: Optional[str] = None
+
+
+class MFAVerifyRequest(BaseModel):
+    totp_code: str = Field(..., min_length=6, max_length=6, description="6-digit TOTP authenticator code")
+
+
+class DeploymentLaunchRequest(BaseModel):
+    cve_id: str = Field(..., min_length=4, max_length=32)
+    target_group: str = Field(default="All Endpoints", min_length=2, max_length=100)
+
 
 class AgentEnrollRequest(BaseModel):
     enrollment_token: str
     tenant_id: str
     hostname: str
+
 
 class DemoInquiryRequest(BaseModel):
     work_email: str = Field(..., pattern=EMAIL_REGEX, description="Corporate work email")
@@ -93,10 +174,12 @@ class DemoInquiryRequest(BaseModel):
     fleet_size: str = Field(..., min_length=2, max_length=50)
     consent: bool = Field(..., description="User explicit consent for processing data in accordance with Privacy Policy")
 
+
 class ConsentWithdrawalRequest(BaseModel):
     subject_identifier: Optional[str] = Field(None, max_length=120, description="Optional subject or session ID")
     categories_withdrawn: list[str] = Field(default_factory=lambda: ["telemetry", "analytics", "audit_attribution"])
     reason: Optional[str] = Field(None, max_length=500, description="Optional withdrawal rationale")
+
 
 # =============================================================================
 # Authentication & Authorization Dependencies
@@ -108,7 +191,7 @@ async def get_current_user_claims(request: Request) -> Dict[str, Any]:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or malformed Bearer authorization token"
         )
-    token = auth_header.split(" ")[1]
+    token = auth_header.split(" ", 1)[1]
     claims = decode_access_token(token)
     if not claims:
         raise HTTPException(
@@ -116,6 +199,7 @@ async def get_current_user_claims(request: Request) -> Dict[str, Any]:
             detail="Invalid, expired, or tampered access token"
         )
     return claims
+
 
 def require_permission(perm: str):
     def dependency(claims: Dict[str, Any] = Depends(get_current_user_claims)):
@@ -128,6 +212,7 @@ def require_permission(perm: str):
         return claims
     return dependency
 
+
 # =============================================================================
 # 1. Healthz & System Diagnostic
 # =============================================================================
@@ -137,47 +222,28 @@ async def healthz():
     return {
         "status": "ok",
         "service": "secpatch-backend-api",
-        "version": "3.6.0-PROD",
+        "version": "3.6.0-DEMO",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "database": "connected"
     }
 
+
 # =============================================================================
-# 2. Authentication & Session Rotation
+# 2. Authentication, Refresh Rotation & MFA Enrollment
 # =============================================================================
 @app.post("/api/v1/auth/login", tags=["Auth"])
 async def auth_login(req: LoginRequest, response: Response):
     """
-    Constant-time password verification (Argon2id/PBKDF2), role assignment,
-    and issuance of dual access/refresh tokens.
+    Constant-time password verification (Argon2id/PBKDF2), optional TOTP MFA check,
+    role assignment, and issuance of dual access/refresh tokens.
     """
-    # Demo/Testing users or enterprise database lookup
-    # In full multi-tenant RLS, queries PostgreSQL `users` table
-    valid_users = {
-        "admin@enterprise.com": {
-            "id": "usr_admin_01",
-            "role": UserRole.ADMIN,
-            "pass_hash": hash_password("EnterpriseSuperAdmin!2026"),
-            "mfa_enabled": False,
-            "mfa_secret": None
-        },
-        "auditor@compliance.org": {
-            "id": "usr_auditor_01",
-            "role": UserRole.AUDITOR,
-            "pass_hash": hash_password("AuditorReadOnly!2026"),
-            "mfa_enabled": False,
-            "mfa_secret": None
-        }
-    }
-
-    user = valid_users.get(req.email.lower())
+    user = None if _is_production() else _demo_users.get(req.email.lower())
     if not user or not verify_password(req.password, user["pass_hash"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials provided"
         )
 
-    # MFA Validation if enabled
     if user["mfa_enabled"]:
         if not req.totp_code or not verify_totp(user["mfa_secret"], req.totp_code):
             raise HTTPException(
@@ -185,12 +251,20 @@ async def auth_login(req: LoginRequest, response: Response):
                 detail="Multi-Factor Authentication (TOTP) code required or invalid"
             )
 
-    access_token = create_access_token(user["id"], req.tenant_id, user["role"])
-    refresh_meta = create_refresh_token(user["id"], req.tenant_id)
+    tenant_id = req.tenant_id or "ten_enterprise_default"
+    access_token = create_access_token(user["id"], tenant_id, user["role"])
+    refresh_meta = create_refresh_token(user["id"], tenant_id)
 
-    # Secure HTTP-Only Cookie for Refresh Token
-    is_prod = os.getenv("ENVIRONMENT") == "production"
-    cookie_attrs = get_secure_cookie_attributes(is_production=is_prod)
+    _refresh_token_store[_hash_refresh_token(refresh_meta["token"])] = {
+        "user_id": user["id"],
+        "email": user["email"],
+        "tenant_id": tenant_id,
+        "role": user["role"],
+        "expires_at": refresh_meta["expires_at"],
+        "is_revoked": False,
+    }
+
+    cookie_attrs = get_secure_cookie_attributes(is_production=_is_production())
     response.set_cookie(
         key="secpatch_refresh_token",
         value=refresh_meta["token"],
@@ -203,27 +277,105 @@ async def auth_login(req: LoginRequest, response: Response):
         "expires_in_minutes": 15,
         "role": user["role"],
         "user_id": user["id"],
-        "tenant_id": req.tenant_id
+        "tenant_id": tenant_id
     }
 
+
 @app.post("/api/v1/auth/refresh", tags=["Auth"])
-async def auth_refresh(request: Request, response: Response):
-    """Refreshes access token using secure HTTP-Only refresh cookie."""
-    refresh_token = request.cookies.get("secpatch_refresh_token")
+async def auth_refresh(
+    request: Request,
+    response: Response,
+    req: Optional[RefreshTokenRequest] = Body(default=None)
+):
+    """Validates and rotates the refresh token, issuing a new access token for the true user & role."""
+    refresh_token = request.cookies.get("secpatch_refresh_token") or (req.refresh_token if req else None)
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing refresh token cookie"
         )
 
-    # In production, check PostgreSQL refresh token ledger for revocation
-    # Issue fresh 15-minute access token
-    new_access_token = create_access_token("usr_refreshed", "ten_enterprise_default", UserRole.ADMIN)
+    token_hash = _hash_refresh_token(refresh_token)
+    record = _refresh_token_store.get(token_hash)
+    if not record or record["is_revoked"] or datetime.now(timezone.utc) >= record["expires_at"]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid, revoked, or expired refresh token"
+        )
+
+    # Rotate refresh token (single-use)
+    record["is_revoked"] = True
+    new_refresh_meta = create_refresh_token(record["user_id"], record["tenant_id"])
+    _refresh_token_store[_hash_refresh_token(new_refresh_meta["token"])] = {
+        "user_id": record["user_id"],
+        "email": record["email"],
+        "tenant_id": record["tenant_id"],
+        "role": record["role"],
+        "expires_at": new_refresh_meta["expires_at"],
+        "is_revoked": False,
+    }
+
+    cookie_attrs = get_secure_cookie_attributes(is_production=_is_production())
+    response.set_cookie(
+        key="secpatch_refresh_token",
+        value=new_refresh_meta["token"],
+        **cookie_attrs
+    )
+
+    new_access_token = create_access_token(record["user_id"], record["tenant_id"], record["role"])
     return {
         "access_token": new_access_token,
         "token_type": "Bearer",
-        "expires_in_minutes": 15
+        "expires_in_minutes": 15,
+        "role": record["role"],
+        "user_id": record["user_id"],
+        "tenant_id": record["tenant_id"]
     }
+
+
+@app.post("/api/v1/auth/mfa/enroll", tags=["Auth"])
+async def auth_mfa_enroll(claims: Dict[str, Any] = Depends(get_current_user_claims)):
+    """Generates a new RFC 6238 TOTP secret and otpauth:// URI for the authenticated user."""
+    user = _find_user_by_id(claims.get("sub", ""))
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found")
+
+    secret = generate_mfa_secret()
+    user["mfa_pending_secret"] = secret
+    otpauth_uri = generate_totp_uri(secret, user["email"])
+    return {
+        "secret": secret,
+        "otpauth_uri": otpauth_uri,
+        "mfa_enabled": user["mfa_enabled"]
+    }
+
+
+@app.post("/api/v1/auth/mfa/verify", tags=["Auth"])
+async def auth_mfa_verify(
+    req: MFAVerifyRequest,
+    claims: Dict[str, Any] = Depends(get_current_user_claims)
+):
+    """Verifies a 6-digit TOTP code against the pending enrollment secret and activates MFA."""
+    user = _find_user_by_id(claims.get("sub", ""))
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found")
+
+    candidate_secret = user.get("mfa_pending_secret") or user.get("mfa_secret")
+    if not candidate_secret:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MFA enrollment not initiated")
+
+    if not verify_totp(candidate_secret, req.totp_code):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid TOTP verification code")
+
+    user["mfa_secret"] = candidate_secret
+    user["mfa_pending_secret"] = None
+    user["mfa_enabled"] = True
+    return {
+        "status": "MFA_ENABLED",
+        "mfa_enabled": True,
+        "user_id": user["id"]
+    }
+
 
 # =============================================================================
 # 3. Agent Protocol & Ingestion Engine
@@ -234,22 +386,21 @@ async def agent_enroll(req: AgentEnrollRequest):
     Two-Phase Zero-Trust Agent Enrollment. Exchanges ephemeral token for permanent
     agent credentials and HMAC-SHA256 secret.
     """
-    # Verify enrollment token format
-    token_hash = hash_enrollment_token(req.enrollment_token)
+    hash_enrollment_token(req.enrollment_token)
     if not req.enrollment_token.startswith("ET-"):
         raise HTTPException(status_code=400, detail="Invalid enrollment token format")
 
     creds = generate_agent_credentials(req.tenant_id, req.hostname)
-    # Cache generated HMAC secret for verification
     _agent_secrets_cache[creds["agent_id"]] = creds["agent_secret_plaintext"]
 
     return {
         "agent_id": creds["agent_id"],
         "tenant_id": creds["tenant_id"],
         "hostname": creds["hostname"],
-        "agent_secret": creds["agent_secret_plaintext"], # Returned exactly once
+        "agent_secret": creds["agent_secret_plaintext"],
         "registered_at": datetime.now(timezone.utc).isoformat()
     }
+
 
 @app.post("/api/v1/agent/heartbeat", tags=["Agent"])
 async def agent_heartbeat(
@@ -285,8 +436,9 @@ async def agent_heartbeat(
         "received_at": datetime.now(timezone.utc).isoformat()
     }
 
+
 # =============================================================================
-# 4. Fleet Management & Operational Telemetry
+# 4. Fleet Management, Patch Approval & Operational Telemetry
 # =============================================================================
 @app.get("/api/v1/assets", tags=["Fleet"])
 async def list_assets(claims: Dict[str, Any] = Depends(require_permission("assets:read"))):
@@ -312,6 +464,7 @@ async def list_assets(claims: Dict[str, Any] = Depends(require_permission("asset
         ]
     }
 
+
 @app.get("/api/v1/patches", tags=["Vulnerabilities"])
 async def list_patches(claims: Dict[str, Any] = Depends(require_permission("advisories:read"))):
     """Retrieves security advisory queue and CVSS severity metrics."""
@@ -333,9 +486,50 @@ async def list_patches(claims: Dict[str, Any] = Depends(require_permission("advi
         ]
     }
 
+
+@app.post("/api/v1/patches/{cve_id}/approve", tags=["Vulnerabilities"])
+async def approve_patch(
+    cve_id: str,
+    claims: Dict[str, Any] = Depends(require_permission("policies:write"))
+):
+    """Approves a pending advisory for rollout (requires policies:write permission)."""
+    patch = db_manager.get_patch(cve_id)
+    if not patch:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Advisory {cve_id} not found")
+
+    actor = claims.get("sub", "unknown")
+    db_manager.update_patch_status(cve_id, "APPROVED", actor=actor)
+    return {
+        "cve_id": cve_id,
+        "status": "APPROVED",
+        "approved_by": actor
+    }
+
+
+@app.post("/api/v1/deployments", tags=["Deployments"])
+async def launch_deployment(
+    req: DeploymentLaunchRequest,
+    claims: Dict[str, Any] = Depends(require_permission("patches:deploy"))
+):
+    """Launches a simulated patch deployment job for an approved advisory (requires patches:deploy)."""
+    actor = claims.get("sub", "unknown")
+    try:
+        job_id = db_manager.create_deployment_job(req.cve_id, req.target_group, approved_by=actor)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+    return {
+        "job_id": job_id,
+        "cve_id": req.cve_id,
+        "target_group": req.target_group,
+        "status": "RUNNING",
+        "approved_by": actor
+    }
+
+
 @app.get("/api/v1/compliance", tags=["Compliance"])
-async def get_compliance_metrics():
-    """Derives fleet SLA compliance and composite risk score."""
+async def get_compliance_metrics(claims: Dict[str, Any] = Depends(require_permission("reports:generate"))):
+    """Derives fleet SLA compliance and composite risk score (authenticated)."""
     metrics = db_manager.get_compliance_metrics()
     return {
         "compliance_percentage": metrics.compliance_percentage,
@@ -348,6 +542,7 @@ async def get_compliance_metrics():
         "active_exceptions_count": metrics.active_exceptions_count,
         "overdue_critical_count": metrics.overdue_critical_count
     }
+
 
 @app.get("/api/v1/audit", tags=["Audit"])
 async def get_audit_trail(claims: Dict[str, Any] = Depends(require_permission("audit:read"))):
@@ -369,6 +564,7 @@ async def get_audit_trail(claims: Dict[str, Any] = Depends(require_permission("a
             for l in logs
         ]
     }
+
 
 # =============================================================================
 # 5. Lead Generation & Consent Recording (Marketing Web Portal)
@@ -403,6 +599,7 @@ async def submit_demo_request(req: DemoInquiryRequest):
         "request_id": record["id"]
     }
 
+
 # =============================================================================
 # 6. Consent Revocation & Data Rights (GDPR Art. 7(3) & DPDP §6(4))
 # =============================================================================
@@ -422,4 +619,3 @@ async def withdraw_consent(req: ConsentWithdrawalRequest):
         "message": "Consent successfully revoked. Stored telemetry attribution purged.",
         "statutory_reference": "GDPR Article 7(3) / DPDP Act 2023 Section 6(4) / CPRA §1798.120"
     }
-
